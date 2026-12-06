@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, X } from 'lucide-react';
 import { fetchPosts } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { withPublicOrigin } from '@/lib/url';
@@ -26,80 +28,106 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   } catch (error) {
     console.error('Failed to fetch posts:', error);
   }
+
   return (
-    <div className="py-12 md:py-16 bg-[linear-gradient(180deg,#f7fbff_0%,#edf5ff_100%)] min-h-[calc(100vh-64px)]">
-      <div className="max-w-[1400px] mx-auto px-3 md:px-4 lg:px-6">
-        <header className="mb-10 fade-up">
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-wide text-slate-900">
-            {tag ? `Travel Blog - Tag: ${tag}` : 'Travel Blog'}
+    <div className="min-h-[calc(100vh-74px)] bg-[#f2f8f7]/60 py-12 md:py-16">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="fade-up mb-10 max-w-2xl md:mb-12">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">
+            Guangzhou Travel Journal
+          </p>
+          <h1 className="font-display mt-3 text-4xl font-extrabold text-slate-900 md:text-5xl">
+            {tag ? `Stories Tagged “${tag}”` : 'Travel Blog'}
           </h1>
-          <p className="mt-3 text-slate-600 text-lg">
-            Stories, local tips, and practical guides to help you explore each destination with confidence.
+          <p className="mt-3 text-base leading-7 text-slate-600 md:text-lg">
+            Local stories, Cantonese food notes, and practical guides to help you explore Guangzhou with confidence.
           </p>
           {tag && (
             <div className="mt-5">
-              <Link href="/blog" className="btn-secondary px-4 py-2 text-sm inline-flex">
-                View All Posts
+              <Link href="/blog" className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-sm">
+                <X size={14} aria-hidden="true" />
+                <span>Clear Filter · View All Posts</span>
               </Link>
             </div>
           )}
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-        {posts.length > 0 ? (
-          posts.map((post) => (
-            <article key={post.id} className="elevated-card overflow-hidden fade-up min-h-[460px] flex flex-col">
-              <div
-                className="w-full h-56 bg-gray-200 bg-cover bg-center"
-                style={{
-                  backgroundImage: post.cover_image
-                    ? `url(${withPublicOrigin(post.cover_image)})`
-                    : "url('https://images.unsplash.com/photo-1495435229349-e86db7bfa013?auto=format&fit=crop&w=900&q=80')",
-                }}
-              >
-                {!post.cover_image && <div className="flex items-center justify-center h-full text-gray-400">No Image</div>}
-              </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div>
-                  <div className="flex justify-between items-start">
-                    <span className="text-sm text-blue-700 font-semibold uppercase tracking-wider">{post.category}</span>
-                    <span className="text-xs text-slate-500">{post.author}</span>
-                  </div>
-                  <h2 className="text-2xl font-semibold mt-2 mb-3 text-slate-900">
-                    <Link href={`/blog/${post.id}`} className="hover:text-blue-700 transition-colors">
-                      {post.title}
-                    </Link>
-                  </h2>
-                  <p className="text-slate-600 line-clamp-3 mb-4">{post.summary}</p>
-
-                  {post.tags && (
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {post.tags.split(',').map((t: string) => (
-                        <Link
-                          key={t}
-                          href={`/blog?tag=${t.trim()}`}
-                          className="text-xs bg-blue-50 border border-blue-100 px-2 py-1 rounded-full text-blue-700 hover:bg-blue-100 transition-colors"
-                        >
-                          {t.trim()}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center justify-between text-sm text-slate-500 mt-auto pt-2">
-                  <span>{formatDate(post.created_at)}</span>
-                  <Link href={`/blog/${post.id}`} className="btn-secondary px-3 py-1.5 text-xs">
-                    Read More →
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          {posts.length > 0 ? (
+            posts.map((post) => {
+              const coverSrc = post.cover_image
+                ? withPublicOrigin(post.cover_image)
+                : 'https://images.unsplash.com/photo-1495435229349-e86db7bfa013?auto=format&fit=crop&w=900&q=80';
+              return (
+                <article
+                  key={post.id}
+                  className="elevated-card fade-up group flex flex-col overflow-hidden"
+                >
+                  <Link href={`/blog/${post.id}`} className="relative block aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                    <Image
+                      src={coverSrc}
+                      alt={post.title}
+                      fill
+                      unoptimized
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                    {post.category && (
+                      <span className="absolute left-4 top-4 rounded-full border border-white/80 bg-white/95 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-[#0f766e] shadow-sm backdrop-blur-sm">
+                        {post.category}
+                      </span>
+                    )}
                   </Link>
-                </div>
-              </div>
-            </article>
-          ))
-        ) : (
-          <div className="col-span-3 text-center text-gray-500 py-12">
-            No blog posts found{tag ? ` for tag "${tag}"` : ''}.
-          </div>
-        )}
+
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="mb-2 flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
+                      <span>{formatDate(post.created_at)}</span>
+                      {post.author && <span>By {post.author}</span>}
+                    </div>
+
+                    <h2 className="font-display text-[1.28rem] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#0d9488]">
+                      <Link href={`/blog/${post.id}`}>{post.title}</Link>
+                    </h2>
+
+                    <p className="mt-2.5 mb-5 line-clamp-3 text-sm leading-6 text-slate-600">
+                      {post.summary}
+                    </p>
+
+                    {post.tags && (
+                      <div className="mb-5 flex flex-wrap gap-1.5">
+                        {post.tags
+                          .split(',')
+                          .map((t) => t.trim())
+                          .filter(Boolean)
+                          .map((t) => (
+                            <Link
+                              key={t}
+                              href={`/blog?tag=${encodeURIComponent(t)}`}
+                              className="rounded-full border border-[#e2eceb] bg-[#f2f8f7] px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-[#0d9488]/40 hover:bg-[#f0fdfa] hover:text-[#0f766e]"
+                            >
+                              #{t}
+                            </Link>
+                          ))}
+                      </div>
+                    )}
+
+                    <div className="mt-auto border-t border-[#e2eceb] pt-4">
+                      <Link
+                        href={`/blog/${post.id}`}
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0d9488] transition-colors hover:text-[#0f766e]"
+                      >
+                        <span>Read Story</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          ) : (
+            <div className="col-span-full rounded-2xl border border-[#e2eceb] bg-white py-14 text-center text-slate-500">
+              No blog posts found{tag ? ` for tag "${tag}"` : ''}.
+            </div>
+          )}
         </div>
       </div>
     </div>

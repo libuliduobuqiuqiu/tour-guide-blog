@@ -2,6 +2,7 @@ import { fetchTour } from '@/lib/api';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, Clock, MapPin } from 'lucide-react';
 import ContentRenderer from '@/components/ContentRenderer';
 import TourRouteTimeline from '@/components/TourRouteTimeline';
 import TourAvailabilityButton from '@/components/TourAvailabilityButton';
@@ -27,29 +28,33 @@ function renderInfoPanel(highlights: string[], places: string[], cancellationPol
   }
 
   return (
-    <section className="fade-up rounded-[1.7rem] border border-slate-200/90 bg-white/94 px-5 py-5 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.22)] backdrop-blur md:px-7 md:py-6">
-      <div className="grid gap-5 md:gap-6 lg:grid-cols-3">
+    <section className="fade-up rounded-[1.5rem] border border-[#e2eceb] bg-white px-5 py-6 shadow-[0_18px_46px_-34px_rgba(15,23,42,0.18)] md:px-8 md:py-7">
+      <div className="grid gap-6 lg:grid-cols-3">
         {sections.map((section, sectionIndex) => (
           <div
             key={section.title}
             className={`min-w-0 ${
-              sectionIndex < sections.length - 1 ? 'lg:border-r lg:border-slate-200/80 lg:pr-6' : ''
+              sectionIndex < sections.length - 1 ? 'border-b border-[#e2eceb] pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6' : ''
             }`}
           >
             <div
-              className={`mb-3 text-[13px] font-black uppercase tracking-[0.2em] md:text-[14px] ${
-                section.title === 'Cancellation Policy' ? 'text-rose-700' : 'text-blue-700'
+              className={`mb-3 text-xs font-bold uppercase tracking-[0.18em] md:text-[13px] ${
+                section.title === 'Cancellation Policy'
+                  ? 'text-[#dc2626]'
+                  : section.title === 'Highlights'
+                    ? 'text-[#ea580c]'
+                    : 'text-[#0d9488]'
               }`}
             >
               {section.title}
             </div>
-            <div className="space-y-1.5">
+            <ul className="space-y-2">
               {section.items.map((item, index) => (
-                <div key={`${section.title}-${index}`} className="text-sm leading-6 text-slate-700 md:text-[15px] md:leading-6">
+                <li key={`${section.title}-${index}`} className="text-sm leading-6 text-slate-700 md:text-[15px] md:leading-6">
                   {item}
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
@@ -59,17 +64,31 @@ function renderInfoPanel(highlights: string[], places: string[], cancellationPol
 
 function renderBookingCard() {
   return (
-    <section className="mx-auto max-w-[1200px] px-4 md:px-6 lg:px-8">
-      <div className="fade-up flex flex-col items-center justify-center gap-6 px-4 py-7 text-center md:gap-7 md:py-9">
-        <p className="max-w-[42rem] text-[1.18rem] font-semibold leading-8 text-slate-800 md:text-[1.45rem] md:leading-[1.65]">
-          Contact me to book the tour.
-        </p>
-        <Link
-          href="/contact"
-          className="btn-primary inline-flex px-8 py-3.5 text-[0.98rem] font-extrabold uppercase tracking-[0.14em] md:px-10 md:py-4 md:text-[1.12rem]"
-        >
-          BOOK NOW
-        </Link>
+    <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="fade-up relative overflow-hidden rounded-[2rem] border border-teal-950 bg-[#0f2424] px-6 py-10 text-center text-white shadow-[0_28px_60px_-38px_rgba(15,36,36,0.75)] md:px-10 md:py-12">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-85"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 20% 20%, rgba(13, 148, 136, 0.36), transparent 44%), radial-gradient(circle at 80% 80%, rgba(234, 88, 12, 0.24), transparent 42%)',
+          }}
+          aria-hidden="true"
+        />
+        <div className="relative flex flex-col items-center gap-5">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#5eead4]">
+            Private Booking
+          </p>
+          <p className="font-display max-w-xl text-2xl font-bold leading-snug text-white md:text-3xl">
+            Interested in this route? Contact me to reserve your preferred date.
+          </p>
+          <Link
+            href="/contact"
+            className="btn-primary inline-flex min-h-12 items-center gap-2 rounded-full px-9 py-3.5 text-sm font-bold uppercase tracking-[0.1em] md:text-base"
+          >
+            <span>Book Now</span>
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -99,71 +118,96 @@ export default async function TourDetailPage({ params }: { params: Promise<{ id:
   const infoPanel = renderInfoPanel(highlights, places, cancellationPolicy);
 
   return (
-    <div className="min-h-[calc(100vh-64px)] bg-[linear-gradient(180deg,#f7fbff_0%,#eef5fb_52%,#e9f1f8_100%)]">
-      <div className="mx-auto max-w-[1280px] px-4 pt-6 md:px-6 md:pt-8 lg:px-8">
-        <div className="reveal-down relative overflow-hidden rounded-[2rem] border border-white/75 bg-gray-200 shadow-[0_34px_90px_-54px_rgba(15,23,42,0.52)]">
-          <div className="relative aspect-[16/9] min-h-[280px] md:aspect-[2/1] md:min-h-[460px]">
+    <div className="min-h-[calc(100vh-74px)] bg-[#f2f8f7]/60">
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 md:pt-8 lg:px-8">
+        <div className="reveal-down relative overflow-hidden rounded-[1.75rem] border border-[#e2eceb] bg-slate-200 shadow-[0_26px_70px_-46px_rgba(15,23,42,0.38)]">
+          <div className="relative aspect-[16/10] min-h-[260px] sm:aspect-[16/9] md:aspect-[2/1] md:min-h-[440px]">
             {tour.cover_image ? (
               <Image
                 src={withPublicOrigin(tour.cover_image || '')}
                 alt={tour.title}
                 fill
                 unoptimized
-                className="absolute inset-0 object-cover object-center"
+                className="object-cover object-center"
                 priority
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-gray-400">No Image</div>
+              <div className="flex h-full items-center justify-center text-slate-400">No Image</div>
             )}
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.08)_0%,rgba(15,23,42,0.34)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.06)_0%,rgba(15,36,36,0.32)_100%)]" />
           </div>
         </div>
       </div>
 
-      <div className="mx-auto -mt-40 max-w-[1200px] px-4 md:-mt-48 md:px-6 lg:px-8">
-        <section className="scale-in relative z-10 rounded-[2rem] border border-white/75 bg-white/88 px-5 py-7 shadow-[0_32px_90px_-52px_rgba(15,23,42,0.52)] backdrop-blur md:px-8 md:py-9">
-          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_max-content] lg:items-end">
-            <div className="max-w-[42rem]">
-              <h1 className="text-[clamp(1.45rem,1.05rem+1.55vw,2.72rem)] font-semibold tracking-[0.01em] text-slate-950 leading-[1.12]">
+      <div className="mx-auto -mt-14 max-w-6xl px-4 sm:-mt-24 sm:px-6 md:-mt-32 lg:px-8">
+        <section className="scale-in relative z-10 rounded-[1.75rem] border border-[#e2eceb] bg-white/96 px-5 py-7 shadow-[0_26px_70px_-44px_rgba(15,23,42,0.32)] backdrop-blur md:px-8 md:py-9">
+          <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-10">
+            <div className="max-w-2xl">
+              {bookingTag && (
+                <span className="mb-3 inline-flex rounded-full border border-[#99f6e4] bg-[#f0fdfa] px-3.5 py-1 text-xs font-semibold text-[#0f766e]">
+                  {bookingTag}
+                </span>
+              )}
+              <h1 className="font-display text-[clamp(1.6rem,1.15rem+1.55vw,2.7rem)] font-extrabold leading-[1.12] text-slate-950">
                 {tour.title}
               </h1>
               {tour.description && (
-                <p className="mt-4 max-w-3xl text-[clamp(0.9rem,0.8rem+0.34vw,1rem)] leading-[1.72] text-slate-600">
+                <p className="mt-4 max-w-3xl text-[0.95rem] leading-7 text-slate-600 md:text-base md:leading-7">
                   {tour.description}
                 </p>
               )}
             </div>
-            <div className="flex flex-col items-start lg:items-end lg:min-w-[340px] xl:min-w-[380px]">
-              <div className="text-[2.25rem] font-black leading-none text-slate-950 md:text-[2.9rem] xl:text-[3.4rem]">
-                {currencySymbol}{tour.price}
+
+            <div className="flex flex-col items-start border-t border-[#e2eceb] pt-5 lg:min-w-[330px] lg:items-end lg:border-t-0 lg:pt-0">
+              <div className="text-[2.2rem] font-extrabold leading-none text-slate-950 md:text-[2.85rem]">
+                <span className="text-[#0f766e]">{currencySymbol}{tour.price}</span>
                 {priceSuffix && (
                   <span className="ml-2 text-sm font-semibold text-slate-500 md:text-base">{priceSuffix}</span>
                 )}
               </div>
-              {bookingNote && <div className="mt-3 text-sm font-normal text-slate-600 md:text-base">{bookingNote}</div>}
+              {bookingNote && <div className="mt-2.5 text-sm text-slate-600 md:text-[0.95rem]">{bookingNote}</div>}
               {minimumNotice && (
-                <div className="mt-2 text-sm font-bold text-red-600 md:text-base lg:whitespace-nowrap">{minimumNotice}</div>
+                <div className="mt-2 text-sm font-semibold text-[#dc2626] lg:whitespace-nowrap">{minimumNotice}</div>
               )}
-              <TourAvailabilityButton availability={tour.availability} />
+
+              <div className="mt-5 flex flex-wrap items-center gap-3 lg:justify-end">
+                <TourAvailabilityButton availability={tour.availability} />
+                <Link
+                  href="/contact"
+                  className="btn-primary inline-flex min-h-11 items-center gap-1.5 rounded-full px-6 py-2.5 text-sm"
+                >
+                  <span>Book Tour</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="mt-7 flex flex-wrap gap-3 text-slate-700">
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium">Duration: {tour.duration}</span>
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium">Location: {tour.location}</span>
-            {bookingTag && <span className="rounded-full border border-blue-200 bg-blue-200 px-4 py-2 text-sm font-medium text-slate-950">{bookingTag}</span>}
+          <div className="mt-7 flex flex-wrap gap-3 border-t border-[#e2eceb] pt-5 text-slate-700">
+            {tour.duration && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#e2eceb] bg-[#f2f8f7] px-4 py-2 text-sm font-medium">
+                <Clock size={15} className="text-[#ea580c]" aria-hidden="true" />
+                Duration: {tour.duration}
+              </span>
+            )}
+            {tour.location && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#e2eceb] bg-[#f2f8f7] px-4 py-2 text-sm font-medium">
+                <MapPin size={15} className="text-[#0d9488]" aria-hidden="true" />
+                Location: {tour.location}
+              </span>
+            )}
           </div>
         </section>
       </div>
 
       {infoPanel ? (
         <div className="pt-6 md:pt-7">
-          <div className="mx-auto max-w-[1200px] px-4 md:px-6 lg:px-8">{infoPanel}</div>
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">{infoPanel}</div>
         </div>
       ) : null}
 
       <div className="pt-6 md:pt-8">
-        <div className="mx-auto max-w-[1200px] px-4 md:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           {routePoints.length > 0 ? (
             <TourRouteTimeline routePoints={routePoints} />
           ) : (
@@ -172,7 +216,7 @@ export default async function TourDetailPage({ params }: { params: Promise<{ id:
         </div>
       </div>
 
-      <div className="pb-16 pt-4 md:pb-20 md:pt-6">{renderBookingCard()}</div>
+      <div className="pb-16 pt-10 md:pb-20 md:pt-12">{renderBookingCard()}</div>
     </div>
   );
 }

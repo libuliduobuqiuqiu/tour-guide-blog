@@ -54,50 +54,72 @@ export default function TourAvailabilityButton({ availability }: TourAvailabilit
   };
 
   return (
-    <div ref={rootRef} className="relative mt-4">
+    <div ref={rootRef} className="relative">
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-400 px-6 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-slate-950 shadow-[0_18px_38px_-24px_rgba(22,163,74,0.42)] transition hover:bg-emerald-300 md:text-base"
+        aria-expanded={open}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#0d9488]/35 bg-[#f0fdfa] px-5 py-2.5 text-sm font-semibold text-[#0f766e] transition-colors hover:border-[#0d9488] hover:bg-[#0d9488] hover:text-white"
       >
-        <CalendarDays size={18} />
-        check availability
+        <CalendarDays size={16} aria-hidden="true" />
+        <span>Check Availability</span>
       </button>
 
       {open && (
-        <div className="scale-in absolute left-0 top-[calc(100%+1rem)] z-[130] w-[min(92vw,48rem)] rounded-[1.8rem] border border-slate-200 bg-white p-5 shadow-[0_34px_90px_-40px_rgba(15,23,42,0.38)] md:p-7 lg:left-auto lg:right-0">
+        <div
+          role="dialog"
+          aria-label="Tour availability calendar"
+          className="scale-in absolute left-0 top-[calc(100%+0.9rem)] z-[130] w-[min(92vw,44rem)] rounded-[1.5rem] border border-[#e2eceb] bg-white p-5 shadow-[0_30px_80px_-34px_rgba(15,23,42,0.34)] md:p-7 lg:left-auto lg:right-0"
+        >
           <div
-            className="absolute -top-2 left-10 h-4 w-4 rotate-45 border-l border-t border-slate-200 bg-white lg:left-auto lg:right-10"
+            className="absolute -top-2 left-10 h-4 w-4 rotate-45 border-l border-t border-[#e2eceb] bg-white lg:left-auto lg:right-10"
             aria-hidden="true"
           />
           <div className="relative">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Availability</div>
-                <h3 className="mt-2 text-2xl font-semibold text-slate-950">Choose an open date</h3>
-                <p className="mt-2 text-sm leading-7 text-slate-600">
-                  Open dates are shown in green. Past or unavailable dates stay grey.
+                <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">Availability</div>
+                <h3 className="font-display mt-1.5 text-2xl font-bold text-slate-950">Open Dates</h3>
+                <p className="mt-1.5 text-sm leading-6 text-slate-600">
+                  Open dates are highlighted in teal. Past or unavailable dates stay muted.
                 </p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-full border border-slate-200 p-2 text-slate-500 hover:text-slate-950">
-                <X size={18} />
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close availability calendar"
+                className="rounded-full border border-[#e2eceb] p-2 text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-950"
+              >
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="mt-6 rounded-[1.5rem] border border-slate-200 bg-slate-50/80 p-4 md:p-5">
+            <div className="mt-5 rounded-[1.25rem] border border-[#e2eceb] bg-[#f2f8f7] p-4 md:p-5">
               <div className="mb-4 flex items-center justify-between">
-                <button type="button" onClick={() => moveMonth(-1)} className="rounded-full border border-slate-200 bg-white p-2 text-slate-600 hover:text-slate-950">
-                  <ChevronLeft size={18} />
+                <button
+                  type="button"
+                  onClick={() => moveMonth(-1)}
+                  aria-label="Previous month"
+                  className="rounded-full border border-[#e2eceb] bg-white p-2 text-slate-600 transition-colors hover:border-[#0d9488] hover:text-slate-950"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
                 </button>
-                <div className="text-lg font-semibold text-slate-950">{getMonthLabel(monthState.year, monthState.month)}</div>
-                <button type="button" onClick={() => moveMonth(1)} className="rounded-full border border-slate-200 bg-white p-2 text-slate-600 hover:text-slate-950">
-                  <ChevronRight size={18} />
+                <div className="font-display text-lg font-bold text-slate-950">
+                  {getMonthLabel(monthState.year, monthState.month)}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => moveMonth(1)}
+                  aria-label="Next month"
+                  className="rounded-full border border-[#e2eceb] bg-white p-2 text-slate-600 transition-colors hover:border-[#0d9488] hover:text-slate-950"
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+              <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
                 {WEEKDAYS.map((weekday) => (
-                  <div key={weekday} className="py-2">{weekday}</div>
+                  <div key={weekday} className="py-1.5">{weekday}</div>
                 ))}
               </div>
 
@@ -115,20 +137,22 @@ export default function TourAvailabilityButton({ availability }: TourAvailabilit
                       title={title}
                       aria-disabled={!isOpen}
                       className={[
-                        'min-h-14 rounded-2xl border text-sm transition',
+                        'min-h-14 rounded-xl border text-sm transition',
                         cell.inMonth ? '' : 'opacity-35',
-                        isOpen ? 'border-emerald-300 bg-emerald-100 text-slate-950 hover:bg-emerald-200' : 'cursor-default border-slate-200 bg-white text-slate-400',
+                        isOpen
+                          ? 'border-[#0d9488]/40 bg-[#ccfbf1]/70 text-slate-950 hover:bg-[#99f6e4]/75'
+                          : 'cursor-default border-[#e2eceb] bg-white text-slate-400',
                       ].join(' ')}
                     >
                       <div className="font-medium">{cell.day}</div>
-                      {isOpen && <div className="mt-1 text-[11px] font-medium text-emerald-700">Available</div>}
+                      {isOpen && <div className="mt-0.5 text-[11px] font-semibold text-[#0f766e]">Open</div>}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {slots.length === 0 && <p className="mt-5 text-sm text-slate-500">No open dates configured yet.</p>}
+            {slots.length === 0 && <p className="mt-4 text-sm text-slate-500">No open dates configured yet.</p>}
           </div>
         </div>
       )}

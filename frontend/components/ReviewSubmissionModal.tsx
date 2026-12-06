@@ -44,10 +44,15 @@ export default function ReviewSubmissionModal({
   }, [photos]);
 
   useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
     return () => {
+      window.removeEventListener('keydown', onKeyDown);
       photosRef.current.forEach((item) => URL.revokeObjectURL(item.previewUrl));
     };
-  }, []);
+  }, [onClose]);
 
   const ratingStars = useMemo(() => Array.from({ length: 5 }), []);
 
@@ -122,24 +127,33 @@ export default function ReviewSubmissionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4" onClick={onClose}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="review-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
       <div
-        className="relative w-full max-w-2xl rounded-[1.75rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fbff_100%)] p-6 shadow-[0_24px_80px_-30px_rgba(15,23,42,0.55)] md:p-8"
+        className="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-[1.5rem] border border-[#e2eceb] bg-white p-6 shadow-[0_28px_80px_-30px_rgba(15,23,42,0.52)] md:p-8"
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full border border-slate-200 bg-white p-2 text-slate-500 transition-colors hover:text-slate-900"
-          aria-label="Close"
+          className="absolute right-4 top-4 rounded-full border border-[#e2eceb] bg-white p-2 text-slate-500 transition-colors hover:border-slate-400 hover:text-slate-900"
+          aria-label="Close review form"
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
 
         <div className="pr-10">
-          <h2 className="text-2xl font-semibold text-slate-900">Add Review</h2>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">Guestbook</p>
+          <h2 id="review-modal-title" className="font-display mt-1.5 text-2xl font-bold text-slate-900 sm:text-3xl">
+            Share Your Review
+          </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Share your experience. Reviews are published after admin approval.
+            Tell fellow travelers about your Guangzhou tour. Reviews are published after approval.
           </p>
         </div>
 
@@ -156,51 +170,60 @@ export default function ReviewSubmissionModal({
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-800">Username</label>
+              <label htmlFor="review-username" className="mb-2 block text-sm font-semibold text-slate-800">
+                Name
+              </label>
               <input
+                id="review-username"
                 type="text"
                 required
                 minLength={2}
                 maxLength={100}
                 value={formData.username}
                 onChange={(event) => updateField('username', event.target.value)}
-                className="w-full px-4 py-3"
+                className="field-input"
                 placeholder="Your name"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-slate-800">Country</label>
+              <label htmlFor="review-country" className="mb-2 block text-sm font-semibold text-slate-800">
+                Country
+              </label>
               <input
+                id="review-country"
                 type="text"
                 required
                 minLength={2}
                 maxLength={100}
                 value={formData.country}
                 onChange={(event) => updateField('country', event.target.value)}
-                className="w-full px-4 py-3"
-                placeholder="Your country"
+                className="field-input"
+                placeholder="Where are you visiting from?"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-800">Content</label>
+            <label htmlFor="review-content" className="mb-2 block text-sm font-semibold text-slate-800">
+              Your Story
+            </label>
             <textarea
+              id="review-content"
               required
               minLength={10}
               maxLength={2000}
               rows={5}
               value={formData.content}
               onChange={(event) => updateField('content', event.target.value)}
-              className="w-full px-4 py-3"
-              placeholder="Tell other travelers what stood out."
+              className="field-input"
+              placeholder="Tell other travelers what stood out during your tour."
             />
-            <p className="mt-2 text-xs text-slate-500">{formData.content.length}/2000</p>
+            <p className="mt-1.5 text-xs text-slate-500">{formData.content.length}/2000</p>
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-800">Rating</label>
+            <span className="mb-2 block text-sm font-semibold text-slate-800">Rating</span>
             <div className="flex flex-wrap gap-2">
               {ratingStars.map((_, index) => {
                 const value = index + 1;
@@ -210,14 +233,15 @@ export default function ReviewSubmissionModal({
                     key={value}
                     type="button"
                     onClick={() => updateField('rating', value)}
-                    className={`rounded-full border px-3 py-2 transition ${
+                    className={`rounded-full border px-3.5 py-2 transition ${
                       selected
-                        ? 'border-amber-300 bg-amber-50 text-amber-600'
-                        : 'border-slate-200 bg-white text-slate-400'
+                        ? 'border-amber-300 bg-amber-50 text-[#f59e0b]'
+                        : 'border-[#e2eceb] bg-white text-slate-400 hover:border-slate-400'
                     }`}
                     aria-label={`${value} star`}
+                    aria-pressed={selected}
                   >
-                    <Star size={18} className={selected ? 'fill-current' : ''} />
+                    <Star size={18} aria-hidden="true" className={selected ? 'fill-current' : ''} />
                   </button>
                 );
               })}
@@ -225,11 +249,11 @@ export default function ReviewSubmissionModal({
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-slate-800">Photos</label>
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/80 p-4">
+            <span className="mb-2 block text-sm font-semibold text-slate-800">Photos (optional)</span>
+            <div className="rounded-2xl border border-dashed border-[#c6d8d6] bg-[#f2f8f7]/70 p-4">
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:border-sky-300 hover:text-sky-700">
-                  <Upload size={16} />
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#c6d8d6] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:border-[#0d9488] hover:text-[#0f766e]">
+                  <Upload size={16} aria-hidden="true" />
                   <span>Upload Photos</span>
                   <input
                     type="file"
@@ -248,15 +272,15 @@ export default function ReviewSubmissionModal({
               {photos.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   {photos.map((item, index) => (
-                    <div key={`${item.file.name}-${index}`} className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <div key={`${item.file.name}-${index}`} className="relative overflow-hidden rounded-2xl border border-[#e2eceb] bg-white">
                       <img src={item.previewUrl} alt={item.file.name} className="h-28 w-full object-cover" />
                       <button
                         type="button"
                         onClick={() => removePhoto(index)}
-                        className="absolute right-2 top-2 rounded-full bg-slate-950/65 p-1 text-white"
+                        className="absolute right-2 top-2 rounded-full bg-slate-950/70 p-1 text-white"
                         aria-label="Remove photo"
                       >
-                        <X size={14} />
+                        <X size={14} aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -266,28 +290,28 @@ export default function ReviewSubmissionModal({
           </div>
 
           {message && (
-            <p className={`text-sm font-medium ${status === 'error' ? 'text-red-600' : 'text-emerald-600'}`}>
+            <p className={`text-sm font-medium ${status === 'error' ? 'text-[#dc2626]' : 'text-[#0f766e]'}`}>
               {message}
             </p>
           )}
 
-          <div className="flex flex-wrap justify-end gap-3">
-            <button type="button" onClick={onClose} className="btn-secondary px-5 py-3">
+          <div className="flex flex-wrap justify-end gap-3 pt-1">
+            <button type="button" onClick={onClose} className="btn-secondary px-5 py-2.5 text-sm">
               Cancel
             </button>
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="btn-primary inline-flex items-center gap-2 px-5 py-3 disabled:cursor-not-allowed disabled:opacity-70"
+              className="btn-primary inline-flex items-center gap-2 px-6 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {status === 'submitting' && <LoaderCircle size={16} className="animate-spin" />}
+              {status === 'submitting' && <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />}
               <span>{status === 'submitting' ? 'Submitting...' : 'Submit Review'}</span>
             </button>
           </div>
         </form>
 
         {status === 'success' && (
-          <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/90 p-4 text-sm text-emerald-700">
+          <div className="mt-6 rounded-2xl border border-[#99f6e4] bg-[#f0fdfa] p-4 text-sm text-[#0f766e]">
             Your review is saved for moderation. You can close this window now.
           </div>
         )}

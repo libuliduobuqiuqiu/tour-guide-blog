@@ -57,8 +57,8 @@ const defaultWhyChooseMeCards: WhyChooseMeCard[] = [
 ];
 
 const defaultSettings: SiteSettings = {
-  home_hero_title: 'Professional Tour Guide in Chongqing & Chengdu',
-  home_hero_subtitle: 'Discover the hidden gems of Southwest China with Janet.',
+  home_hero_title: 'Private Tour Guide in Guangzhou',
+  home_hero_subtitle: 'Explore historic Cantonese alleys, Pearl River views, and authentic local food with Janet.',
   home_static_image: '',
   home_featured_review_ids: [0, 0, 0, 0],
   why_choose_me_cards: defaultWhyChooseMeCards,
@@ -67,7 +67,7 @@ const defaultSettings: SiteSettings = {
   contact_email: 'janet@example.com',
   contact_phone: '+86 123 4567 8901',
   wechat_id: 'janet_tours',
-  contact_location: 'Chongqing & Chengdu, China',
+  contact_location: 'Guangzhou, China',
   wechat_qr_image: '',
   whatsapp_qr_image: '',
   social_tiktok: '',
@@ -76,7 +76,7 @@ const defaultSettings: SiteSettings = {
   social_youtube: '',
   social_x: '',
   footer_title: 'Private tours with clear local guidance.',
-  footer_description: 'Your professional tour guide in Guangzhou, Chongqing and Chengdu.',
+  footer_description: 'Your personal private tour guide in Guangzhou — hidden lanes, local Cantonese food, and tailored itineraries.',
   icp_number: '',
   public_security_beian: '',
 };
@@ -769,7 +769,7 @@ export default function SettingsAdmin() {
                 value={settings.footer_description}
                 onChange={(e) => setSettings({ ...settings, footer_description: e.target.value })}
                 className="w-full px-4 py-2"
-                placeholder="Your professional tour guide in Guangzhou, Chongqing and Chengdu."
+                placeholder="Your personal private tour guide in Guangzhou."
               />
             </div>
           </div>

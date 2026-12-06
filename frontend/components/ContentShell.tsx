@@ -63,18 +63,12 @@ export default function ContentShell({
 
   const tocCard =
     toc.length > 0 ? (
-      <section
-        className={
-          variant === 'tour'
-            ? 'fade-up rounded-[1.6rem] border border-slate-200/90 bg-white/96 p-5 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.36)] backdrop-blur'
-            : 'rounded-[1.6rem] border border-slate-200/90 bg-white/92 p-5 shadow-[0_24px_60px_-42px_rgba(15,23,42,0.42)] backdrop-blur'
-        }
-      >
+      <section className="fade-up rounded-[1.5rem] border border-[#e2eceb] bg-white p-5 shadow-[0_18px_46px_-34px_rgba(15,23,42,0.22)]">
         <div
           className={
             variant === 'tour'
-              ? 'mb-4 text-[15px] font-black uppercase tracking-[0.24em] text-blue-700 md:text-[17px]'
-              : 'mb-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500'
+              ? 'mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488] md:text-[13px]'
+              : 'mb-3 text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500'
           }
         >
           {tocTitle}
@@ -90,10 +84,10 @@ export default function ContentShell({
               }}
               className={
                 variant === 'tour'
-                  ? `block text-sm leading-7 text-slate-700 transition hover:text-blue-700 ${
+                  ? `block text-sm leading-6 text-slate-700 transition-colors hover:text-[#0d9488] ${
                       item.level > 1 ? 'pl-3' : ''
-                    } ${item.level > 2 ? 'pl-5 text-slate-600' : ''}`
-                  : `block rounded-xl px-3 py-1.5 text-[13px] leading-5 text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 ${
+                    } ${item.level > 2 ? 'pl-5 text-slate-500' : ''}`
+                  : `block rounded-xl px-3 py-1.5 text-[13px] leading-5 text-slate-600 transition-colors hover:bg-[#f2f8f7] hover:text-[#0f766e] ${
                       item.level > 1 ? 'pl-5 text-[12px]' : ''
                     } ${item.level > 2 ? 'pl-7 text-[12px] text-slate-500' : ''}`
               }

@@ -8,6 +8,8 @@ import {
   BookOpen,
   Settings,
   MessageSquare,
+  Star,
+  ExternalLink,
   LogOut,
   UserRound,
   Sparkles,
@@ -21,7 +23,7 @@ const menuItems = [
   { name: 'Tours', icon: Map, href: '/admin/tours' },
   { name: 'Blog', icon: BookOpen, href: '/admin/blog' },
   { name: 'Carousels', icon: Images, href: '/admin/carousels' },
-  { name: 'Reviews', icon: MessageSquare, href: '/admin/reviews' },
+  { name: 'Reviews', icon: Star, href: '/admin/reviews' },
   { name: 'Contacts', icon: MessageSquare, href: '/admin/contacts' },
   { name: 'Settings', icon: Settings, href: '/admin/settings' },
 ];
@@ -62,11 +64,14 @@ export default function AdminSidebar() {
                 key={item.name}
                 href={item.href}
                 prefetch={false}
+                title={item.name}
+                aria-label={item.name}
+                aria-current={isActive ? 'page' : undefined}
                 className={`admin-sidebar-link flex items-center justify-center gap-3 rounded-2xl px-4 py-3 text-slate-100 md:justify-start ${
                   isActive ? 'admin-sidebar-link-active' : ''
                 }`}
               >
-                <item.icon size={19} className="relative z-10 shrink-0" />
+                <item.icon size={19} className="relative z-10 shrink-0" aria-hidden="true" />
                 <span className="relative z-10 hidden text-sm font-semibold tracking-[0.08em] md:inline">
                   {item.name}
                 </span>
@@ -75,13 +80,24 @@ export default function AdminSidebar() {
           })}
         </nav>
 
-        <div className="relative z-10 border-t border-white/10 p-3 md:p-4">
+        <div className="relative z-10 space-y-2 border-t border-white/10 p-3 md:p-4">
+          <Link
+            href="/"
+            title="View Public Site"
+            aria-label="View Public Site"
+            className="admin-sidebar-link flex w-full items-center justify-center gap-3 rounded-2xl px-4 py-3 text-slate-200 md:justify-start"
+          >
+            <ExternalLink size={19} aria-hidden="true" />
+            <span className="hidden text-sm font-semibold tracking-[0.08em] md:inline">View Site</span>
+          </Link>
           <button
             type="button"
             onClick={logout}
+            title="Logout"
+            aria-label="Logout"
             className="admin-sidebar-link flex w-full items-center justify-center gap-3 rounded-2xl px-4 py-3 text-slate-100 md:justify-start"
           >
-            <LogOut size={19} />
+            <LogOut size={19} aria-hidden="true" />
             <span className="hidden text-sm font-semibold tracking-[0.08em] md:inline">Logout</span>
           </button>
         </div>

@@ -1,4 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, Compass, HeartHandshake, MapPin, Route } from 'lucide-react';
 import { fetchTours, fetchConfig, fetchReviews, fetchSocialFeed } from '@/lib/api';
 import HeroCarousel from '@/components/HeroCarousel';
 import Reveal from '@/components/Reveal';
@@ -19,6 +21,9 @@ interface Tour {
   description: string;
   cover_image?: string;
   price: number;
+  duration?: string;
+  location?: string;
+  booking_tag?: string;
   currency_symbol?: string;
   price_suffix?: string;
 }
@@ -67,8 +72,8 @@ export default async function Home() {
   let reviews: Review[] = [];
   let socialFeed: SocialFeed = { instagram: [], tiktok: [] };
   let settings = {
-    home_hero_title: 'Professional Tour Guide in Guangzhou',
-    home_hero_subtitle: 'Explore the Pearl River and vibrant Cantonese culture.',
+    home_hero_title: 'Private Tour Guide in Guangzhou',
+    home_hero_subtitle: 'Explore historic Cantonese alleys, Pearl River views, and authentic local food at your own pace.',
     home_static_image: '',
     home_featured_review_ids: [] as number[],
     why_choose_me_cards: defaultWhyChooseMeCards,
@@ -118,7 +123,25 @@ export default async function Home() {
     ...activeReviews.filter((review) => !selectedReviewIds.includes(review.id)),
   ].slice(0, 4);
 
-  const sectionShellClass = 'mx-auto max-w-[1320px] px-4 md:px-6 lg:px-8';
+  const sectionShellClass = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
+
+  const pillarIcons = [
+    {
+      delay: 60,
+      badgeClassName: 'bg-[#f0fdfa] text-[#0d9488] ring-1 ring-[#99f6e4]',
+      icon: <Compass size={26} aria-hidden="true" />,
+    },
+    {
+      delay: 140,
+      badgeClassName: 'bg-[#fff7ed] text-[#ea580c] ring-1 ring-[#fed7aa]',
+      icon: <Route size={26} aria-hidden="true" />,
+    },
+    {
+      delay: 220,
+      badgeClassName: 'bg-[#eff6ff] text-[#0284c7] ring-1 ring-[#bae6fd]',
+      icon: <HeartHandshake size={26} aria-hidden="true" />,
+    },
+  ];
 
   return (
     <div className="flex flex-col items-center">
@@ -127,101 +150,144 @@ export default async function Home() {
         defaultSettings={{
           title: settings.home_hero_title,
           subtitle: settings.home_hero_subtitle,
-          image: settings.home_static_image
+          image: settings.home_static_image,
         }}
       />
 
       {/* Featured Tours */}
-      <section className="w-full bg-[linear-gradient(180deg,rgba(247,251,255,0.86)_0%,rgba(237,244,255,0.88)_100%)]">
-        <div className={`${sectionShellClass} py-16 md:py-20 xl:py-24`}>
-          <Reveal as="div" className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl 2xl:text-5xl font-semibold mb-4 tracking-wide">Featured Tours</h2>
-            <p className="text-slate-600">Curated routes with local insights and premium service.</p>
+      <section className="w-full bg-white">
+        <div className={`${sectionShellClass} py-16 md:py-24`}>
+          <Reveal as="div" className="mx-auto mb-12 max-w-2xl text-center md:mb-14">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">
+              Curated Experiences
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 md:text-4xl lg:text-[2.65rem]">
+              Featured Tours
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600 md:text-lg">
+              Thoughtfully paced private routes with local Cantonese insight and warm personal care.
+            </p>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {tours.length > 0 ? (
-              tours.map((tour, index) => (
-                <Reveal
-                  key={tour.id}
-                  className="elevated-card overflow-hidden"
-                  delay={index * 140}
-                >
-                  <div
-                    className="h-52 bg-gray-200 bg-cover bg-center"
-                    style={{
-                      backgroundImage: tour.cover_image
-                        ? `url(${withPublicOrigin(tour.cover_image)})`
-                        : "url('https://images.unsplash.com/photo-1535598745644-bc791f07d6a5?auto=format&fit=crop&w=1200&q=80')"
-                    }}
+              tours.map((tour, index) => {
+                const coverSrc = tour.cover_image
+                  ? withPublicOrigin(tour.cover_image)
+                  : 'https://images.unsplash.com/photo-1535598745644-bc791f07d6a5?auto=format&fit=crop&w=1200&q=80';
+                return (
+                  <Reveal
+                    key={tour.id}
+                    as="article"
+                    className="elevated-card group flex flex-col overflow-hidden"
+                    delay={index * 100}
                   >
-                    {!tour.cover_image && <div className="flex items-center justify-center h-full text-gray-400">No Image</div>}
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-xl font-semibold mb-2 text-slate-900">{tour.title}</h3>
-                    <p className="text-slate-600 mb-4 line-clamp-2">{tour.description}</p>
-                    <div className="flex justify-between items-center">
-                      <span className="text-blue-700 font-semibold">
-                        {tour.currency_symbol?.trim() || ''}{tour.price}
-                        {tour.price_suffix?.trim() ? ` ${tour.price_suffix.trim()}` : ''}
-                      </span>
-                      <Link href={`/tours/${tour.id}`} className="btn-secondary px-3 py-1.5 text-sm">
-                        Know More →
-                      </Link>
+                    <Link href={`/tours/${tour.id}`} className="relative block aspect-[16/10] w-full overflow-hidden bg-slate-100">
+                      <Image
+                        src={coverSrc}
+                        alt={tour.title}
+                        fill
+                        unoptimized
+                        className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                      {tour.booking_tag?.trim() && (
+                        <span className="absolute left-4 top-4 rounded-full border border-white/80 bg-white/95 px-3 py-1 text-xs font-semibold text-[#0f766e] shadow-sm backdrop-blur-sm">
+                          {tour.booking_tag.trim()}
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="flex flex-1 flex-col p-6">
+                      {(tour.duration || tour.location) && (
+                        <div className="mb-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
+                          {tour.location && (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin size={13} className="text-[#0d9488]" aria-hidden="true" />
+                              {tour.location}
+                            </span>
+                          )}
+                          {tour.duration && <span>· {tour.duration}</span>}
+                        </div>
+                      )}
+
+                      <h3 className="font-display text-[1.22rem] font-bold leading-snug text-slate-900 transition-colors group-hover:text-[#0d9488]">
+                        <Link href={`/tours/${tour.id}`}>{tour.title}</Link>
+                      </h3>
+
+                      <p className="mt-2.5 mb-6 line-clamp-2 text-sm leading-6 text-slate-600">
+                        {tour.description}
+                      </p>
+
+                      <div className="mt-auto flex items-center justify-between border-t border-[#e2eceb] pt-4">
+                        <div className="text-slate-900">
+                          <span className="text-lg font-extrabold text-[#0f766e]">
+                            {tour.currency_symbol?.trim() || ''}{tour.price}
+                          </span>
+                          {tour.price_suffix?.trim() && (
+                            <span className="ml-1 text-xs font-medium text-slate-500">
+                              {tour.price_suffix.trim()}
+                            </span>
+                          )}
+                        </div>
+                        <Link
+                          href={`/tours/${tour.id}`}
+                          className="btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm"
+                        >
+                          <span>Explore Tour</span>
+                          <ArrowRight size={14} aria-hidden="true" />
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </Reveal>
-              ))
+                  </Reveal>
+                );
+              })
             ) : (
-              <div className="col-span-3 text-center text-gray-500">
+              <div className="col-span-3 rounded-2xl border border-[#e2eceb] bg-white py-12 text-center text-slate-500">
                 No tours available at the moment.
               </div>
             )}
           </div>
-          <Reveal as="div" className="flex justify-center mt-10" delay={200}>
-            <Link href="/tours" className="btn-primary px-6 py-3">
-              View All Tours →
+
+          <Reveal as="div" className="mt-12 flex justify-center" delay={120}>
+            <Link href="/tours" className="btn-primary inline-flex items-center gap-2 px-7 py-3.5 text-sm sm:text-base">
+              <span>View All Tours</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </Reveal>
         </div>
       </section>
 
       {/* Why Choose Me */}
-      <section className="w-full bg-[linear-gradient(180deg,#f8fbff_0%,#edf4ff_100%)]">
-        <div className={`${sectionShellClass} py-16 md:py-20 xl:py-24`}>
-          <Reveal as="div" className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl 2xl:text-5xl font-semibold mb-4 tracking-wide">Why Choose Me?</h2>
-            <p className="text-slate-600">
-              From planning to on-the-ground support, every detail is curated to give you an effortless, memorable journey.
+      <section className="w-full border-y border-[#e2eceb] bg-[#f2f8f7]">
+        <div className={`${sectionShellClass} py-16 md:py-24`}>
+          <Reveal as="div" className="mx-auto mb-12 max-w-2xl text-center md:mb-14">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">
+              The Private Guide Difference
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 md:text-4xl lg:text-[2.65rem]">
+              Why Travel With Janet
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600 md:text-lg">
+              From planning to on-the-ground support, every detail is shaped around your pace and curiosity.
             </p>
           </Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {whyChooseMeCards.map((card, index) => {
-              const styles = [
-                {
-                  delay: 60,
-                  iconClassName: 'bg-blue-100 text-blue-600',
-                  icon: <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
-                },
-                {
-                  delay: 200,
-                  iconClassName: 'bg-green-100 text-green-600',
-                  icon: <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.305 0 2.417.835 2.83 2M12 8V6m0 10v2m-2.83-2C9.583 16.165 10.695 17 12 17m0 0c-1.305 0-2.417-.835-2.83-2M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>,
-                },
-                {
-                  delay: 340,
-                  iconClassName: 'bg-amber-100 text-amber-600',
-                  icon: <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>,
-                },
-              ][index];
 
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-3">
+            {whyChooseMeCards.map((card, index) => {
+              const pillar = pillarIcons[index] ?? pillarIcons[0];
               return (
-                <Reveal key={`${card.title}-${index}`} className="elevated-card p-8 flex items-start gap-5" delay={styles.delay}>
-                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center shrink-0 ${styles.iconClassName}`}>
-                    {styles.icon}
+                <Reveal
+                  key={`${card.title}-${index}`}
+                  as="article"
+                  className="elevated-card flex flex-col gap-5 p-7 md:p-8"
+                  delay={pillar.delay}
+                >
+                  <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${pillar.badgeClassName}`}>
+                    {pillar.icon}
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold mb-3">{card.title}</h3>
-                    <p className="text-slate-600">{card.description}</p>
+                    <h3 className="font-display text-xl font-bold text-slate-900">{card.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-slate-600 md:text-[0.95rem]">{card.description}</p>
                   </div>
                 </Reveal>
               );
@@ -230,31 +296,50 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="w-full bg-[linear-gradient(180deg,rgba(247,251,255,0.88)_0%,rgba(236,244,255,0.92)_100%)]">
-        <div className={`${sectionShellClass} py-16 md:py-20 xl:py-24`}>
-          <Reveal as="div" className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl 2xl:text-5xl font-semibold mb-4 tracking-wide">Reviews</h2>
-            <p className="text-slate-600">
-              Stories from guests who explored the city with a flexible pace, local insight, and tailored support.
+      {/* Guest Reviews */}
+      <section className="w-full bg-white">
+        <div className={`${sectionShellClass} py-16 md:py-24`}>
+          <Reveal as="div" className="mx-auto mb-12 max-w-2xl text-center md:mb-14">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">
+              Traveler Stories
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 md:text-4xl lg:text-[2.65rem]">
+              Guest Reviews
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600 md:text-lg">
+              Real notes from travelers who explored Guangzhou with local stories, authentic food, and zero rush.
             </p>
           </Reveal>
 
           <ReviewCards items={homeReviews} columns="grid-cols-1 md:grid-cols-2 xl:grid-cols-4" />
 
           {homeReviews.length > 0 && (
-            <Reveal as="div" className="flex justify-center mt-10" delay={200}>
-              <Link href="/reviews" className="btn-primary px-6 py-3">
-                View All Reviews →
+            <Reveal as="div" className="mt-12 flex justify-center" delay={120}>
+              <Link href="/reviews" className="btn-secondary inline-flex items-center gap-2 px-7 py-3.5 text-sm sm:text-base">
+                <span>Read All Reviews</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </Reveal>
           )}
         </div>
       </section>
 
-      {/* Latest Blog */}
-      <section className="w-full bg-[linear-gradient(180deg,#f8fbff_0%,#edf4ff_100%)]">
-        <div className={`${sectionShellClass} py-16 md:py-20 xl:py-24`}>
-          <Reveal as="div" delay={60}>
+      {/* Social Feed */}
+      <section className="w-full border-t border-[#e2eceb] bg-[#f2f8f7]">
+        <div className={`${sectionShellClass} py-16 md:py-24`}>
+          <Reveal as="div" className="mx-auto mb-10 max-w-2xl text-center md:mb-12">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#0d9488]">
+              Daily Snapshots
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-extrabold text-slate-900 md:text-4xl">
+              On the Streets of Guangzhou
+            </h2>
+            <p className="mt-3 text-base leading-7 text-slate-600">
+              Recent moments from private walks, tea houses, and evening skyline strolls.
+            </p>
+          </Reveal>
+
+          <Reveal as="div" delay={80}>
             <SocialShowcase
               instagramItems={socialFeed.instagram}
               tiktokItems={socialFeed.tiktok}
@@ -263,7 +348,50 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Contact CTA */}
+      {/* Closing Concierge CTA */}
+      <section className="w-full bg-white py-16 md:py-20">
+        <div className={sectionShellClass}>
+          <Reveal
+            as="div"
+            className="relative overflow-hidden rounded-[2rem] border border-teal-950 bg-[#0f2424] px-6 py-12 text-center text-white shadow-[0_30px_70px_-40px_rgba(15,36,36,0.75)] sm:px-10 md:py-16"
+          >
+            <div
+              className="pointer-events-none absolute inset-0 opacity-85"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 16% 18%, rgba(13, 148, 136, 0.36), transparent 44%), radial-gradient(circle at 86% 84%, rgba(234, 88, 12, 0.24), transparent 42%)',
+              }}
+              aria-hidden="true"
+            />
+            <div className="relative mx-auto max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#5eead4]">
+                Tailored Private Guiding
+              </p>
+              <h2 className="font-display mt-4 text-3xl font-extrabold leading-tight text-white md:text-4xl lg:text-[2.6rem]">
+                Ready to Experience Guangzhou at Your Own Pace?
+              </h2>
+              <p className="mt-4 text-base leading-7 text-slate-300 md:text-lg">
+                Share your dates, group size, and favorite interests—whether dim sum lanes, heritage architecture, or Canton Fair logistics—and I&apos;ll craft a personalized itinerary.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+                <Link
+                  href="/contact"
+                  className="btn-primary inline-flex min-h-12 items-center gap-2 rounded-full px-8 py-3.5 text-sm sm:text-base"
+                >
+                  <span>Start Planning Your Tour</span>
+                  <ArrowRight size={17} aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/tours"
+                  className="inline-flex min-h-12 items-center rounded-full border border-teal-700/80 px-7 py-3.5 text-sm font-semibold text-slate-100 transition-colors hover:border-white hover:bg-white/10 sm:text-base"
+                >
+                  Browse All Tours
+                </Link>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
     </div>
   );
 }

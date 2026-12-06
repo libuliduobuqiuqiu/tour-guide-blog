@@ -1,11 +1,26 @@
 import type { Metadata } from 'next';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import PublicShell from '@/components/PublicShell';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  variable: '--font-jakarta',
+  weight: ['500', '600', '700', '800'],
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: "Janet's Tours - Guangzhou",
-  description: "Your professional tour guide in Guangzhou",
+  title: "Tour Janet — Private Tour Guide in Guangzhou",
+  description: "Tailored private tours, hidden Cantonese neighborhoods, local food walks, and travel stories in Guangzhou.",
 };
 
 export default function RootLayout({
@@ -14,23 +29,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-          integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-          crossOrigin="anonymous"
-          referrerPolicy="no-referrer"
-        />
-      </head>
+    <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable}`}>
       <body className="antialiased">
-        <Navbar />
-        <main className="min-h-screen">
+        <PublicShell navbar={<Navbar />} footer={<Footer />}>
           {children}
-        </main>
-        <Footer />
+        </PublicShell>
       </body>
     </html>
   );

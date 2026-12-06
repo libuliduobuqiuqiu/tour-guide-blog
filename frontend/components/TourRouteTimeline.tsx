@@ -73,7 +73,7 @@ export default function TourRouteTimeline({ routePoints }: { routePoints: TourRo
     <div ref={containerRef} className="relative article-frame article-frame-tour fade-up">
       {lineMetrics && (
         <div
-          className="absolute hidden w-px bg-slate-950 md:block"
+          className="absolute hidden w-px bg-[#c6d8d6] md:block"
           style={{
             left: `${lineMetrics.left}px`,
             top: `${lineMetrics.top}px`,
@@ -86,7 +86,7 @@ export default function TourRouteTimeline({ routePoints }: { routePoints: TourRo
         {items.map((point, index) => (
           <section key={`${point.title}-${index}`} className="grid gap-5 md:grid-cols-[240px_minmax(0,1fr)] md:gap-7 lg:grid-cols-[260px_minmax(0,1fr)]">
             <div className="md:pr-1">
-              <div className="overflow-hidden rounded-[1.5rem] border border-slate-200 bg-slate-100 shadow-[0_22px_50px_-42px_rgba(15,23,42,0.42)]">
+              <div className="overflow-hidden rounded-[1.25rem] border border-[#e2eceb] bg-slate-100 shadow-[0_18px_40px_-34px_rgba(15,23,42,0.28)]">
                 <div className="relative aspect-[4/3]">
                   {point.image ? (
                     <Image
@@ -110,14 +110,14 @@ export default function TourRouteTimeline({ routePoints }: { routePoints: TourRo
                     ref={(node) => {
                       markerRefs.current[index] = node;
                     }}
-                    className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-950 bg-slate-950 text-sm font-bold text-white shadow-[0_12px_26px_-20px_rgba(15,23,42,0.72)]"
+                    className="relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#0d9488] bg-[#0d9488] text-sm font-bold text-white shadow-[0_10px_22px_-12px_rgba(13,148,136,0.75)]"
                   >
                     {index + 1}
                   </div>
                 </div>
 
                 <div className="min-w-0">
-                  <h2 className="text-xl font-semibold tracking-[0.01em] text-slate-950 md:text-2xl lg:text-[1.75rem] md:leading-[1.2]">{point.title}</h2>
+                  <h2 className="font-display text-xl font-bold text-slate-950 md:text-2xl lg:text-[1.65rem] md:leading-[1.2]">{point.title}</h2>
                   <div className="mt-4 min-w-0 max-w-full">
                     <div className="content article-content article-content-tour tour-route-content" dangerouslySetInnerHTML={{ __html: point.contentHtml }} />
                   </div>

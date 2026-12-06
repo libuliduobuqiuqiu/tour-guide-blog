@@ -1,4 +1,7 @@
+import Link from 'next/link';
+import { Compass } from 'lucide-react';
 import { getServerApiBaseUrl } from '@/lib/server-api';
+import { SocialIcon, type SocialPlatform } from '@/components/SocialIcons';
 
 type SiteSettings = {
   social_tiktok?: string;
@@ -20,6 +23,14 @@ function PoliceBadgeIcon() {
   );
 }
 
+const quickLinks = [
+  { href: '/tours', label: 'Private Tours' },
+  { href: '/reviews', label: 'Guest Stories' },
+  { href: '/blog', label: 'Guangzhou Journal' },
+  { href: '/about', label: 'About Janet' },
+  { href: '/contact', label: 'Inquire & Book' },
+];
+
 const Footer = async () => {
   const API_BASE_URL = getServerApiBaseUrl();
   let settings: SiteSettings = {};
@@ -33,100 +44,127 @@ const Footer = async () => {
     // ignore and keep defaults
   }
 
-  const socials = [
-    { key: 'social_tiktok', label: 'TikTok', className: 'fa-brands fa-tiktok', href: settings.social_tiktok, tone: 'from-sky-400/20 to-blue-400/15' },
-    { key: 'social_instagram', label: 'Instagram', className: 'fa-brands fa-instagram', href: settings.social_instagram, tone: 'from-pink-400/20 to-orange-300/15' },
-    { key: 'social_youtube', label: 'YouTube', className: 'fa-brands fa-youtube', href: settings.social_youtube, tone: 'from-red-400/20 to-rose-300/15' },
-    { key: 'social_x', label: 'X', className: 'fa-brands fa-x-twitter', href: settings.social_x, tone: 'from-slate-200/20 to-slate-400/10' },
-    { key: 'social_xiaohongshu', label: 'Xiaohongshu', href: settings.social_xiaohongshu, tone: 'from-rose-400/20 to-pink-300/15' },
-  ].filter((item) => item.href);
+  const allSocials: Array<{ key: string; label: string; platform: SocialPlatform; href?: string }> = [
+    { key: 'social_instagram', label: 'Instagram', platform: 'instagram', href: settings.social_instagram },
+    { key: 'social_tiktok', label: 'TikTok', platform: 'tiktok', href: settings.social_tiktok },
+    { key: 'social_youtube', label: 'YouTube', platform: 'youtube', href: settings.social_youtube },
+    { key: 'social_x', label: 'X', platform: 'x', href: settings.social_x },
+    { key: 'social_xiaohongshu', label: 'Xiaohongshu', platform: 'xiaohongshu', href: settings.social_xiaohongshu },
+  ];
+  const socials = allSocials.filter((item) => item.href);
 
   const footerTitle = settings.footer_title?.trim() || 'Private tours with clear local guidance.';
   const footerDescription =
-    settings.footer_description?.trim() || 'Your professional tour guide in Guangzhou, Chongqing and Chengdu.';
+    settings.footer_description?.trim() || 'Your personal private tour guide in Guangzhou — hidden lanes, local Cantonese food, and calm, tailored itineraries.';
 
   return (
-    <footer
-      className="relative overflow-hidden py-14 text-white"
-      style={{
-        backgroundImage:
-          "linear-gradient(130deg, rgba(9,21,45,0.94), rgba(26,56,114,0.88)), url('https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1800&q=80')",
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-      }}
-    >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(14,165,233,0.22),transparent_35%)]" />
+    <footer className="relative overflow-hidden border-t border-teal-950 bg-[#0b1b1b] text-slate-100">
+      <div
+        className="pointer-events-none absolute inset-0 opacity-75"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 12% 0%, rgba(13, 148, 136, 0.28), transparent 36%), radial-gradient(circle at 88% 12%, rgba(234, 88, 12, 0.16), transparent 34%)',
+        }}
+        aria-hidden="true"
+      />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="fade-up px-2 py-2 md:px-4">
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-xl">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-200">Tour Janet</div>
-              <h3 className="mt-3 text-2xl font-semibold tracking-wide text-white md:text-[2rem]">{footerTitle}</h3>
-              <p className="mt-3 text-sm leading-7 text-slate-200 md:text-base">{footerDescription}</p>
-            </div>
-
-            {socials.length > 0 && (
-              <div className="min-w-0 lg:max-w-[34rem]">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sky-200">Follow Janet</div>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {socials.map((item) => (
-                    <a
-                      key={item.key}
-                      href={item.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`inline-flex items-center gap-3 rounded-2xl border border-white/12 bg-gradient-to-br ${item.tone} px-4 py-3 text-sm font-semibold text-white shadow-[0_18px_45px_-30px_rgba(15,23,42,0.7)] transition hover:-translate-y-0.5 hover:border-white/22 hover:bg-white/10`}
-                      aria-label={item.label}
-                    >
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/14 text-base">
-                        {item.className ? (
-                          <i className={item.className} />
-                        ) : (
-                          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className="fill-current">
-                            <path d="M4 6.25C4 5.56 4.56 5 5.25 5h13.5c.69 0 1.25.56 1.25 1.25v11.5c0 .69-.56 1.25-1.25 1.25H5.25C4.56 20 4 19.44 4 18.75V6.25zm3.2 2.1h6.4c.6 0 1.1.5 1.1 1.1v6.1c0 .6-.5 1.1-1.1 1.1H7.2c-.6 0-1.1-.5-1.1-1.1v-6.1c0-.6.5-1.1 1.1-1.1zm9.3.7a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6z" />
-                          </svg>
-                        )}
-                      </span>
-                      <span>{item.label}</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
+      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-16 lg:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0d9488] text-white">
+                <Compass size={18} aria-hidden="true" />
+              </span>
+              <span className="font-display text-2xl font-extrabold text-white">
+                Tour<span className="text-[#5eead4]">Janet</span>
+              </span>
+            </Link>
+            <h2 className="font-display mt-5 text-2xl font-bold leading-snug text-white md:text-[1.7rem]">
+              {footerTitle}
+            </h2>
+            <p className="mt-3 max-w-md text-sm leading-7 text-slate-300 md:text-[0.95rem]">
+              {footerDescription}
+            </p>
           </div>
 
-          <div className="mt-8 border-t border-white/10 pt-5">
-            <div className="flex flex-col gap-3 text-sm text-slate-300 md:flex-row md:items-center md:justify-between">
-              <p>© 2026 Tour Janet. All rights reserved.</p>
-
-              {(settings.icp_number || settings.public_security_beian) && (
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                  {settings.icp_number && (
-                    <a
-                      href="https://beian.miit.gov.cn/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="font-medium text-slate-200 transition-colors hover:text-white"
-                    >
-                      {settings.icp_number}
-                    </a>
-                  )}
-
-                  {settings.public_security_beian && (
-                    <a
-                      href="https://beian.mps.gov.cn/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 font-medium text-slate-200 transition-colors hover:text-white"
-                    >
-                      <PoliceBadgeIcon />
-                      <span>{settings.public_security_beian}</span>
-                    </a>
-                  )}
-                </div>
-              )}
+          <div className="lg:col-span-3">
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5eead4]">
+              Explore
             </div>
+            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
+              {quickLinks.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="inline-block py-0.5 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-4">
+            <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#5eead4]">
+              Follow Janet
+            </div>
+            {socials.length > 0 ? (
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {socials.map((item) => (
+                  <a
+                    key={item.key}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-teal-900/80 bg-teal-950/60 px-4 py-2 text-sm font-medium text-slate-100 transition-colors hover:border-[#5eead4]/60 hover:bg-teal-900/60 hover:text-white"
+                    aria-label={item.label}
+                  >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[#5eead4]">
+                      <SocialIcon platform={item.platform} className="h-4 w-4" />
+                    </span>
+                    <span>{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-4 text-sm leading-7 text-slate-400">
+                Private walking tours, Cantonese culinary stops, and local tips across Guangzhou.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-12 border-t border-teal-950 pt-6">
+          <div className="flex flex-col gap-3 text-sm text-slate-400 md:flex-row md:items-center md:justify-between">
+            <p>© {new Date().getFullYear()} Tour Janet · Guangzhou. All rights reserved.</p>
+
+            {(settings.icp_number || settings.public_security_beian) && (
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                {settings.icp_number && (
+                  <a
+                    href="https://beian.miit.gov.cn/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-slate-300 transition-colors hover:text-white"
+                  >
+                    {settings.icp_number}
+                  </a>
+                )}
+
+                {settings.public_security_beian && (
+                  <a
+                    href="https://beian.mps.gov.cn/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 font-medium text-slate-300 transition-colors hover:text-white"
+                  >
+                    <PoliceBadgeIcon />
+                    <span>{settings.public_security_beian}</span>
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>
