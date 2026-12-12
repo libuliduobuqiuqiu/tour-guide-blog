@@ -24,6 +24,9 @@ const allowedDevOrigins = Array.from(
 const nextConfig = {
   output: 'standalone',
   allowedDevOrigins,
+  experimental: {
+    proxyTimeout: 120_000,
+  },
   images: {
     remotePatterns: [
       {

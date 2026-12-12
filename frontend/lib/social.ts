@@ -44,3 +44,12 @@ export interface SocialStatus {
   instagram: SocialPlatformStatus;
   tiktok: SocialPlatformStatus;
 }
+
+export interface SocialBundleImportResult {
+  scope: 'all' | 'instagram' | 'tiktok';
+  instagram_count: number;
+  tiktok_count: number;
+  assets_imported: number;
+  removed_old_assets: number;
+  footer_links_synced: boolean;
+}

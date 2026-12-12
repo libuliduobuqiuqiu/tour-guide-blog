@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"log"
 	"mime"
 	"net/http"
 	"net/url"
@@ -17,6 +18,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/spf13/viper"
@@ -132,8 +134,11 @@ func (s *SocialService) GetStatus() (*SocialStatus, error) {
 }
 
 func (s *SocialService) Sync(platform string) error {
+	start := time.Now()
 	settings, _ := s.GetAdminSettings()
 	cache, _ := s.getFeedCache()
+
+	log.Printf("[social-sync] start platform=%s ig_url=%q tt_url=%q", platform, settings.Instagram.ProfileURL, settings.TikTok.ProfileURL)
 
 	nextInstagram := cache.Instagram
 	nextTikTok := cache.TikTok
@@ -144,25 +149,41 @@ func (s *SocialService) Sync(platform string) error {
 	case "tiktok":
 		nextTikTok, err = s.syncTikTok(settings.TikTok)
 	case "all":
-		nextInstagram, err = s.syncInstagram(settings.Instagram)
-		if err == nil {
-			nextTikTok, err = s.syncTikTok(settings.TikTok)
+		var errs []string
+		igItems, igErr := s.syncInstagram(settings.Instagram)
+		if igErr != nil {
+			log.Printf("[social-sync] all: instagram failed: %v", igErr)
+			errs = append(errs, fmt.Sprintf("instagram: %v", igErr))
+		} else {
+			nextInstagram = igItems
+		}
+		ttItems, ttErr := s.syncTikTok(settings.TikTok)
+		if ttErr != nil {
+			log.Printf("[social-sync] all: tiktok failed: %v", ttErr)
+			errs = append(errs, fmt.Sprintf("tiktok: %v", ttErr))
+		} else {
+			nextTikTok = ttItems
+		}
+		if len(errs) > 0 {
+			err = errors.New(strings.Join(errs, " | "))
 		}
 	default:
 		return errors.New("unsupported platform")
 	}
 
+	cache.Instagram = nextInstagram
+	cache.TikTok = nextTikTok
 	cache.LastPlatform = platform
 	cache.LastSyncAt = time.Now().UTC().Format(time.RFC3339)
 	if err != nil {
+		log.Printf("[social-sync] failed platform=%s elapsed=%s err=%v", platform, time.Since(start).Round(time.Millisecond), err)
 		cache.LastError = fmt.Sprintf("%s: %s", platform, err.Error())
 		_ = s.writeConfigJSON(socialFeedKey, cache)
 		return err
 	}
 
-	cache.Instagram = nextInstagram
-	cache.TikTok = nextTikTok
 	cache.LastError = ""
+	log.Printf("[social-sync] succeeded platform=%s ig=%d tt=%d elapsed=%s", platform, len(cache.Instagram), len(cache.TikTok), time.Since(start).Round(time.Millisecond))
 	return s.writeConfigJSON(socialFeedKey, cache)
 }
 
@@ -367,38 +388,72 @@ func (s *SocialService) syncInstagramPublic(settings SocialPlatformSettings) ([]
 		return nil, errors.New("instagram profile url or username is required")
 	}
 
-	endpoint := fmt.Sprintf("https://i.instagram.com/api/v1/users/web_profile_info/?username=%s", url.QueryEscape(username))
-	headers := map[string]string{
+	limit := sanitizePostLimit(settings.PostLimit)
+	var diagnostics []string
+
+	// Strategy 1: Fetch public profile HTML with standard browser navigation headers (returns embedded Polaris JSON).
+	profilePageURL := fmt.Sprintf("https://www.instagram.com/%s/", url.PathEscape(username))
+	body, htmlErr := fetchBody(profilePageURL, map[string]string{
+		"Accept":          "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+		"Accept-Language": "en-US,en;q=0.9",
+		"Referer":         "https://www.instagram.com/",
+		"Sec-Fetch-Dest":  "document",
+		"Sec-Fetch-Mode":  "navigate",
+		"Sec-Fetch-Site":  "none",
+		"User-Agent":      defaultBrowserUA,
+	})
+	if htmlErr == nil {
+		items := extractInstagramItemsFromHTML(body, username, limit)
+		log.Printf("[social-sync][instagram] html fetch ok username=%s bytes=%d parsed=%d", username, len(body), len(items))
+		if len(items) > 0 {
+			return s.localizeFeedMedia(items)
+		}
+		diagnostics = append(diagnostics, fmt.Sprintf("profile HTML (%d bytes) yielded 0 posts", len(body)))
+	} else {
+		log.Printf("[social-sync][instagram] html fetch failed username=%s err=%v", username, htmlErr)
+		diagnostics = append(diagnostics, fmt.Sprintf("profile HTML failed: %v", htmlErr))
+	}
+
+	// Strategy 2: Fallback to web_profile_info API endpoints.
+	apiHeaders := map[string]string{
 		"Accept":           "*/*",
-		"Referer":          fmt.Sprintf("https://www.instagram.com/%s/", username),
+		"Referer":          profilePageURL,
 		"User-Agent":       defaultBrowserUA,
 		"X-IG-App-ID":      "936619743392459",
 		"X-ASBD-ID":        "129477",
 		"X-Requested-With": "XMLHttpRequest",
 	}
-
-	var payload map[string]interface{}
-	if err := fetchJSONWithHeaders(endpoint, headers, &payload); err == nil {
-		if items := extractInstagramItemsFromPayload(payload, settings.PostLimit); len(items) > 0 {
-			return s.localizeFeedMedia(items)
+	for _, host := range []string{"https://www.instagram.com", "https://i.instagram.com"} {
+		endpoint := fmt.Sprintf("%s/api/v1/users/web_profile_info/?username=%s", host, url.QueryEscape(username))
+		var payload map[string]interface{}
+		if apiErr := fetchJSONWithHeaders(endpoint, apiHeaders, &payload); apiErr == nil {
+			if items := extractInstagramItemsFromPayload(payload, limit); len(items) > 0 {
+				log.Printf("[social-sync][instagram] api fetch ok host=%s username=%s parsed=%d", host, username, len(items))
+				return s.localizeFeedMedia(items)
+			}
+			diagnostics = append(diagnostics, fmt.Sprintf("%s web_profile_info returned 0 posts", host))
+		} else {
+			log.Printf("[social-sync][instagram] api fetch failed host=%s username=%s err=%v", host, username, apiErr)
+			diagnostics = append(diagnostics, fmt.Sprintf("%s web_profile_info failed: %v", host, trimDiagnosticErr(apiErr)))
 		}
 	}
 
-	body, err := fetchBody(fmt.Sprintf("https://www.instagram.com/%s/", username), map[string]string{
-		"Accept":     "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-		"Referer":    "https://www.instagram.com/",
-		"User-Agent": defaultBrowserUA,
-	})
-	if err != nil {
-		return nil, err
-	}
+	return nil, fmt.Errorf(
+		"instagram public sync found no posts for @%s (%s)",
+		username,
+		strings.Join(diagnostics, "; "),
+	)
+}
 
-	items := extractInstagramItemsFromHTML(body, username, settings.PostLimit)
-	if len(items) == 0 {
-		return nil, errors.New("instagram public sync found no posts; the profile may be restricted or Instagram changed its page structure")
+func trimDiagnosticErr(err error) string {
+	if err == nil {
+		return ""
 	}
-
-	return s.localizeFeedMedia(items)
+	msg := strings.TrimSpace(err.Error())
+	if len(msg) > 180 {
+		return msg[:180] + "..."
+	}
+	return msg
 }
 
 func (s *SocialService) syncTikTokPublic(settings SocialPlatformSettings) ([]SocialFeedItem, error) {
@@ -438,7 +493,8 @@ func (s *SocialService) syncTikTokPublic(settings SocialPlatformSettings) ([]Soc
 }
 
 type ytDLPPlaylistResult struct {
-	Entries []ytDLPEntry `json:"entries"`
+	ChannelID string       `json:"channel_id"`
+	Entries   []ytDLPEntry `json:"entries"`
 }
 
 type ytDLPEntry struct {
@@ -447,6 +503,7 @@ type ytDLPEntry struct {
 	Title       string              `json:"title"`
 	Description string              `json:"description"`
 	Timestamp   int64               `json:"timestamp"`
+	ChannelID   string              `json:"channel_id"`
 	Thumbnails  []ytDLPThumbnailRef `json:"thumbnails"`
 }
 
@@ -457,7 +514,8 @@ type ytDLPThumbnailRef struct {
 
 func (s *SocialService) syncTikTokYTDLP(settings SocialPlatformSettings) ([]SocialFeedItem, error) {
 	username := normalizePlatformUsername("tiktok", settings.ProfileURL, settings.Username)
-	if username == "" {
+	profileURL := strings.TrimSpace(settings.ProfileURL)
+	if username == "" && !strings.HasPrefix(profileURL, "tiktokuser:") {
 		return nil, errors.New("tiktok profile url or username is required")
 	}
 
@@ -466,7 +524,6 @@ func (s *SocialService) syncTikTokYTDLP(settings SocialPlatformSettings) ([]Soci
 		return nil, err
 	}
 
-	profileURL := strings.TrimSpace(settings.ProfileURL)
 	if profileURL == "" {
 		profileURL = fmt.Sprintf("https://www.tiktok.com/@%s", username)
 	}
@@ -475,33 +532,41 @@ func (s *SocialService) syncTikTokYTDLP(settings SocialPlatformSettings) ([]Soci
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
-	cmd := exec.CommandContext(
-		ctx,
-		bin,
-		"--no-warnings",
-		"-J",
-		"--flat-playlist",
-		"--playlist-end", strconv.Itoa(limit),
-		profileURL,
-	)
-	output, err := cmd.Output()
-	if ctx.Err() == context.DeadlineExceeded {
-		return nil, errors.New("yt-dlp tiktok sync timed out")
-	}
-	if err != nil {
-		if exitErr, ok := err.(*exec.ExitError); ok {
-			detail := strings.TrimSpace(string(exitErr.Stderr))
-			if detail != "" {
-				return nil, fmt.Errorf("yt-dlp execution failed: %s", detail)
-			}
+	// Build ordered candidate targets:
+	// 1. Direct target (if user supplied tiktokuser:<secUid>, or standard @username profile URL).
+	// 2. If profile URL is a single video URL, resolve channel_id first.
+	// 3. If profile URL hits SlardarWAF ("Unable to extract secondary user ID"), resolve channel_id
+	//    from any cached video of the same @username and retry via tiktokuser:<channel_id>.
+	var result ytDLPPlaylistResult
+	var lastErr error
+
+	target := profileURL
+	if strings.Contains(profileURL, "/video/") {
+		if chID, chErr := extractTikTokChannelID(ctx, bin, profileURL); chErr == nil && chID != "" {
+			target = "tiktokuser:" + chID
 		}
-		return nil, fmt.Errorf("yt-dlp execution failed: %w", err)
 	}
 
-	var result ytDLPPlaylistResult
-	if err := json.Unmarshal(output, &result); err != nil {
-		return nil, fmt.Errorf("failed to parse yt-dlp output: %w", err)
+	result, lastErr = fetchTikTokPlaylistWithRetry(ctx, bin, target, limit, 2)
+	if lastErr != nil && !strings.HasPrefix(target, "tiktokuser:") && strings.Contains(lastErr.Error(), "Unable to extract secondary user ID") {
+		log.Printf("[social-sync][tiktok] profile page blocked by TikTok WAF for @%s; trying cached video channel_id fallback", username)
+		if cachedVideoURL := s.findCachedTikTokVideoURL(username); cachedVideoURL != "" {
+			if chID, chErr := extractTikTokChannelID(ctx, bin, cachedVideoURL); chErr == nil && chID != "" {
+				log.Printf("[social-sync][tiktok] resolved channel_id=%s from cached video; retrying via tiktokuser:", chID)
+				if fallbackRes, fallbackErr := fetchTikTokPlaylistWithRetry(ctx, bin, "tiktokuser:"+chID, limit, 2); fallbackErr == nil {
+					result = fallbackRes
+					lastErr = nil
+				} else {
+					lastErr = fmt.Errorf("%v (tiktokuser fallback also failed: %v)", lastErr, fallbackErr)
+				}
+			}
+		}
 	}
+
+	if lastErr != nil {
+		return nil, lastErr
+	}
+
 	if len(result.Entries) == 0 {
 		return nil, errors.New("yt-dlp returned no tiktok posts")
 	}
@@ -522,6 +587,94 @@ func (s *SocialService) syncTikTokYTDLP(settings SocialPlatformSettings) ([]Soci
 	}
 
 	return s.localizeFeedMedia(items)
+}
+
+func fetchTikTokPlaylistWithRetry(ctx context.Context, bin, target string, limit, maxAttempts int) (ytDLPPlaylistResult, error) {
+	var lastErr error
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		if attempt > 1 {
+			select {
+			case <-ctx.Done():
+				return ytDLPPlaylistResult{}, errors.New("yt-dlp tiktok sync timed out")
+			case <-time.After(2500 * time.Millisecond):
+			}
+		}
+
+		cmd := exec.CommandContext(
+			ctx,
+			bin,
+			"--no-warnings",
+			"-J",
+			"--flat-playlist",
+			"--playlist-end", strconv.Itoa(limit),
+			target,
+		)
+		output, err := cmd.Output()
+		if ctx.Err() == context.DeadlineExceeded {
+			return ytDLPPlaylistResult{}, errors.New("yt-dlp tiktok sync timed out")
+		}
+		if err != nil {
+			if exitErr, ok := err.(*exec.ExitError); ok {
+				detail := strings.TrimSpace(string(exitErr.Stderr))
+				if detail != "" {
+					lastErr = fmt.Errorf("yt-dlp execution failed: %s", detail)
+				} else {
+					lastErr = fmt.Errorf("yt-dlp execution failed: %w", err)
+				}
+			} else {
+				lastErr = fmt.Errorf("yt-dlp execution failed: %w", err)
+			}
+			// Don't burn retry delay on WAF secondary user ID error when caller has a channel_id fallback.
+			if strings.Contains(lastErr.Error(), "Unable to extract secondary user ID") {
+				return ytDLPPlaylistResult{}, lastErr
+			}
+			log.Printf("[social-sync][tiktok] yt-dlp attempt %d/%d failed for %s: %v", attempt, maxAttempts, target, lastErr)
+			continue
+		}
+
+		var result ytDLPPlaylistResult
+		if err := json.Unmarshal(output, &result); err != nil {
+			lastErr = fmt.Errorf("failed to parse yt-dlp output: %w", err)
+			continue
+		}
+		if len(result.Entries) == 0 {
+			lastErr = errors.New("yt-dlp returned no tiktok posts")
+			log.Printf("[social-sync][tiktok] yt-dlp attempt %d/%d returned 0 entries for %s", attempt, maxAttempts, target)
+			continue
+		}
+		return result, nil
+	}
+	return ytDLPPlaylistResult{}, lastErr
+}
+
+func extractTikTokChannelID(ctx context.Context, bin, videoURL string) (string, error) {
+	cmd := exec.CommandContext(ctx, bin, "--no-warnings", "-J", "--no-download", videoURL)
+	output, err := cmd.Output()
+	if err != nil {
+		return "", err
+	}
+	var meta struct {
+		ChannelID string `json:"channel_id"`
+	}
+	if err := json.Unmarshal(output, &meta); err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(meta.ChannelID), nil
+}
+
+func (s *SocialService) findCachedTikTokVideoURL(username string) string {
+	cache, err := s.getFeedCache()
+	if err != nil || cache == nil {
+		return ""
+	}
+	needle := "/@" + strings.ToLower(strings.TrimPrefix(strings.TrimSpace(username), "@")) + "/video/"
+	for _, item := range cache.TikTok {
+		permalink := strings.TrimSpace(item.Permalink)
+		if permalink != "" && strings.Contains(strings.ToLower(permalink), needle) {
+			return permalink
+		}
+	}
+	return ""
 }
 
 func findYTDLPBinary() (string, error) {
@@ -746,7 +899,15 @@ func extractInstagramItemsFromPayload(payload map[string]interface{}, limit int)
 	return items
 }
 
+var instagramJSONScriptPattern = regexp.MustCompile(`(?s)<script[^>]*type="application/json"[^>]*>(.*?)</script>`)
+
 func extractInstagramItemsFromHTML(body []byte, username string, limit int) []SocialFeedItem {
+	limit = sanitizePostLimit(limit)
+
+	if polarisItems := extractInstagramPolarisItemsFromHTML(body, limit); len(polarisItems) > 0 {
+		return polarisItems
+	}
+
 	pattern := regexp.MustCompile(`"shortcode":"([^"]+)".*?"display_url":"([^"]+)".*?"taken_at_timestamp":([0-9]+).*?"id":"([0-9]+)"`)
 	matches := pattern.FindAllSubmatch(body, limit)
 	if len(matches) == 0 {
@@ -782,6 +943,132 @@ func extractInstagramItemsFromHTML(body []byte, username string, limit int) []So
 	}
 
 	return items
+}
+
+func extractInstagramPolarisItemsFromHTML(body []byte, limit int) []SocialFeedItem {
+	scriptMatches := instagramJSONScriptPattern.FindAllSubmatch(body, -1)
+	if len(scriptMatches) == 0 {
+		return nil
+	}
+
+	items := make([]SocialFeedItem, 0, limit)
+	seen := map[string]bool{}
+
+	var walk func(interface{})
+	walk = func(value interface{}) {
+		if len(items) >= limit {
+			return
+		}
+		switch typed := value.(type) {
+		case map[string]interface{}:
+			if code := firstStringFromMap(typed, "code", "shortcode"); code != "" {
+				imageURL := extractInstagramNodeImageURL(typed)
+				if imageURL != "" && !seen[code] {
+					id := firstStringFromMap(typed, "pk", "id")
+					id = strings.TrimPrefix(id, "POLARIS_")
+					if id == "" {
+						id = code
+					}
+					seen[code] = true
+
+					caption := ""
+					if captionMap := nestedMap(typed, "caption"); len(captionMap) > 0 {
+						caption = stringValueFromMap(captionMap, "text")
+					}
+					if caption == "" {
+						caption = extractInstagramCaption(typed)
+					}
+					if caption == "" {
+						caption = stringValueFromMap(typed, "accessibility_caption")
+					}
+
+					mediaType := "image"
+					productType := strings.ToLower(stringValueFromMap(typed, "product_type"))
+					if int64ValueFromMap(typed, "media_type") == 2 || productType == "clips" || boolValueFromMap(typed, "is_video") {
+						mediaType = "video"
+					}
+
+					permalink := fmt.Sprintf("https://www.instagram.com/p/%s/", code)
+					if productType == "clips" {
+						permalink = fmt.Sprintf("https://www.instagram.com/reel/%s/", code)
+					}
+
+					timestamp := normalizeUnixTimestamp(firstInt64FromMap(typed, "taken_at", "taken_at_timestamp"))
+
+					items = append(items, SocialFeedItem{
+						ID:           id,
+						Platform:     "instagram",
+						Caption:      caption,
+						Permalink:    permalink,
+						MediaType:    mediaType,
+						MediaURL:     decodeEscapedURL(imageURL),
+						ThumbnailURL: decodeEscapedURL(imageURL),
+						Timestamp:    timestamp,
+					})
+					if len(items) >= limit {
+						return
+					}
+				}
+			}
+			for _, child := range typed {
+				walk(child)
+				if len(items) >= limit {
+					return
+				}
+			}
+		case []interface{}:
+			for _, child := range typed {
+				walk(child)
+				if len(items) >= limit {
+					return
+				}
+			}
+		}
+	}
+
+	for _, match := range scriptMatches {
+		if len(match) != 2 {
+			continue
+		}
+		raw := match[1]
+		if !bytesContainsAny(raw, "display_uri", "image_versions2", "display_url", "XIGPolarisMedia") {
+			continue
+		}
+		var parsed interface{}
+		if err := json.Unmarshal(raw, &parsed); err != nil {
+			continue
+		}
+		walk(parsed)
+		if len(items) >= limit {
+			break
+		}
+	}
+
+	return items
+}
+
+func extractInstagramNodeImageURL(node map[string]interface{}) string {
+	if direct := firstStringFromMap(node, "display_uri", "display_url", "thumbnail_src", "display_src"); direct != "" {
+		return direct
+	}
+	if iv2 := nestedMap(node, "image_versions2"); len(iv2) > 0 {
+		if candidates := sliceValueFromMap(iv2, "candidates"); len(candidates) > 0 {
+			if firstCandidate, ok := candidates[0].(map[string]interface{}); ok {
+				return firstStringFromMap(firstCandidate, "url")
+			}
+		}
+	}
+	return ""
+}
+
+func bytesContainsAny(data []byte, needles ...string) bool {
+	text := string(data)
+	for _, needle := range needles {
+		if strings.Contains(text, needle) {
+			return true
+		}
+	}
+	return false
 }
 
 func collectTikTokItems(root map[string]interface{}) []map[string]interface{} {
@@ -1047,38 +1334,74 @@ func decodeEscapedURL(value string) string {
 }
 
 func (s *SocialService) localizeFeedMedia(items []SocialFeedItem) ([]SocialFeedItem, error) {
-	localized := make([]SocialFeedItem, 0, len(items))
-	for _, item := range items {
-		mediaURL := item.MediaURL
-		thumbnailURL := item.ThumbnailURL
-
-		var err error
-		if mediaURL != "" {
-			mediaURL, err = downloadSocialAsset(item.Platform, item.ID, "media", mediaURL)
-			if err != nil {
-				return nil, err
-			}
-		}
-
-		if thumbnailURL != "" {
-			thumbnailURL, err = downloadSocialAsset(item.Platform, item.ID, "thumb", thumbnailURL)
-			if err != nil {
-				return nil, err
-			}
-		}
-
-		if mediaURL == "" {
-			mediaURL = thumbnailURL
-		}
-		if thumbnailURL == "" {
-			thumbnailURL = mediaURL
-		}
-
-		item.MediaURL = mediaURL
-		item.ThumbnailURL = thumbnailURL
-		localized = append(localized, item)
+	if len(items) == 0 {
+		return []SocialFeedItem{}, nil
 	}
 
+	start := time.Now()
+	localized := make([]SocialFeedItem, len(items))
+	errs := make([]error, len(items))
+
+	const maxWorkers = 3
+	sem := make(chan struct{}, maxWorkers)
+	var wg sync.WaitGroup
+
+	for idx, item := range items {
+		wg.Add(1)
+		go func(i int, it SocialFeedItem) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+
+			origMedia := strings.TrimSpace(it.MediaURL)
+			origThumb := strings.TrimSpace(it.ThumbnailURL)
+
+			var localMedia string
+			var localThumb string
+			var err error
+
+			if origMedia != "" {
+				localMedia, err = downloadSocialAsset(it.Platform, it.ID, "media", origMedia)
+				if err != nil {
+					errs[i] = err
+					return
+				}
+			}
+
+			if origThumb != "" {
+				if origThumb == origMedia && localMedia != "" {
+					// Reuse the already-downloaded file when media and thumbnail point to the same URL.
+					localThumb = localMedia
+				} else {
+					localThumb, err = downloadSocialAsset(it.Platform, it.ID, "thumb", origThumb)
+					if err != nil {
+						errs[i] = err
+						return
+					}
+				}
+			}
+
+			if localMedia == "" {
+				localMedia = localThumb
+			}
+			if localThumb == "" {
+				localThumb = localMedia
+			}
+
+			it.MediaURL = localMedia
+			it.ThumbnailURL = localThumb
+			localized[i] = it
+		}(idx, item)
+	}
+
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	log.Printf("[social-sync] localized platform=%s items=%d elapsed=%s", items[0].Platform, len(localized), time.Since(start).Round(time.Millisecond))
 	return localized, nil
 }
 
@@ -1099,63 +1422,145 @@ func downloadSocialAsset(platform, itemID, kind, sourceURL string) (string, erro
 		return "", err
 	}
 
-	req, err := http.NewRequest(http.MethodGet, sourceURL, nil)
-	if err != nil {
-		return "", err
-	}
-	req.Header.Set("User-Agent", defaultBrowserUA)
-	req.Header.Set("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
-	req.Header.Set("Referer", sourceURL)
-
-	client := &http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode >= 400 {
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return "", fmt.Errorf("failed to download social image %s %s: %d %s", platform, itemID, resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-
-	data, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", err
-	}
-	if len(data) == 0 {
-		return "", fmt.Errorf("empty social image payload for %s %s", platform, itemID)
-	}
-
-	ext := inferSocialAssetExtension(sourceURL, resp.Header.Get("Content-Type"))
 	hash := fmt.Sprintf("%x", sha1.Sum([]byte(sourceURL)))
-	filename := fmt.Sprintf("%s_%s_%s_%s%s", platform, itemID, kind, hash[:12], ext)
-	targetPath := filepath.Join(targetDir, filename)
-
-	if err := os.WriteFile(targetPath, data, 0644); err != nil {
-		return "", err
+	prefix := fmt.Sprintf("%s_%s_%s_%s.", platform, itemID, kind, hash[:12])
+	if existing := findExistingLocalSocialAsset(targetDir, prefix); existing != "" {
+		return "/" + filepath.ToSlash(filepath.Join("uploads", relativeDir, existing)), nil
 	}
 
-	return "/" + filepath.ToSlash(filepath.Join("uploads", relativeDir, filename)), nil
+	client := &http.Client{Timeout: 45 * time.Second}
+	var lastErr error
+	const maxAttempts = 2
+
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
+		if attempt > 1 {
+			time.Sleep(1500 * time.Millisecond)
+		}
+
+		req, err := http.NewRequest(http.MethodGet, sourceURL, nil)
+		if err != nil {
+			return "", err
+		}
+		req.Header.Set("User-Agent", defaultBrowserUA)
+		req.Header.Set("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8")
+		req.Header.Set("Referer", sourceURL)
+
+		resp, err := client.Do(req)
+		if err != nil {
+			lastErr = err
+			log.Printf("[social-sync] image download attempt %d/%d failed platform=%s id=%s err=%v", attempt, maxAttempts, platform, itemID, err)
+			continue
+		}
+
+		if resp.StatusCode >= 400 {
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
+			_ = resp.Body.Close()
+			lastErr = fmt.Errorf("HTTP %d %s", resp.StatusCode, strings.TrimSpace(string(body)))
+			log.Printf("[social-sync] image download attempt %d/%d bad status platform=%s id=%s err=%v", attempt, maxAttempts, platform, itemID, lastErr)
+			continue
+		}
+
+		data, readErr := io.ReadAll(resp.Body)
+		contentType := resp.Header.Get("Content-Type")
+		_ = resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			log.Printf("[social-sync] image read attempt %d/%d failed platform=%s id=%s err=%v", attempt, maxAttempts, platform, itemID, readErr)
+			continue
+		}
+		if len(data) == 0 {
+			lastErr = errors.New("empty image payload")
+			continue
+		}
+
+		ext := inferSocialAssetExtension(sourceURL, contentType, data)
+		filename := fmt.Sprintf("%s_%s_%s_%s%s", platform, itemID, kind, hash[:12], ext)
+		targetPath := filepath.Join(targetDir, filename)
+
+		if err := os.WriteFile(targetPath, data, 0644); err != nil {
+			return "", err
+		}
+
+		return "/" + filepath.ToSlash(filepath.Join("uploads", relativeDir, filename)), nil
+	}
+
+	// If CDN download transiently timed out, reuse an existing valid local image for the same item if present.
+	itemPrefix := fmt.Sprintf("%s_%s_%s_", platform, itemID, kind)
+	if fallbackFile := findExistingLocalSocialAsset(targetDir, itemPrefix); fallbackFile != "" {
+		log.Printf("[social-sync] image download failed for %s/%s (%v); reusing existing local file %s", platform, itemID, lastErr, fallbackFile)
+		return "/" + filepath.ToSlash(filepath.Join("uploads", relativeDir, fallbackFile)), nil
+	}
+
+	return "", fmt.Errorf("download social image %s/%s failed after %d attempts: %w", platform, itemID, maxAttempts, lastErr)
 }
 
-func inferSocialAssetExtension(sourceURL, contentType string) string {
+func findExistingLocalSocialAsset(targetDir, prefix string) string {
+	entries, err := os.ReadDir(targetDir)
+	if err != nil {
+		return ""
+	}
+	for _, entry := range entries {
+		if entry.IsDir() {
+			continue
+		}
+		name := entry.Name()
+		if !strings.HasPrefix(name, prefix) || !isAllowedBundleImageExt(filepath.Ext(name)) {
+			continue
+		}
+		if info, err := entry.Info(); err == nil && info.Size() > 0 {
+			return name
+		}
+	}
+	return ""
+}
+
+func inferSocialAssetExtension(sourceURL, contentType string, data ...[]byte) string {
 	if parsed, err := url.Parse(sourceURL); err == nil {
 		ext := strings.ToLower(strings.TrimSpace(filepath.Ext(parsed.Path)))
-		if ext != "" && len(ext) <= 6 {
+		if isAllowedBundleImageExt(ext) {
 			return ext
 		}
 	}
 
-	if exts, err := mime.ExtensionsByType(strings.TrimSpace(contentType)); err == nil {
-		for _, ext := range exts {
-			if ext != "" {
-				return ext
-			}
+	if ext := extensionForImageMIME(contentType); ext != "" {
+		return ext
+	}
+
+	if len(data) > 0 && len(data[0]) > 0 {
+		detected := http.DetectContentType(data[0])
+		if ext := extensionForImageMIME(detected); ext != "" {
+			return ext
 		}
 	}
 
 	return ".jpg"
+}
+
+func extensionForImageMIME(contentType string) string {
+	mediaType := strings.ToLower(strings.TrimSpace(strings.Split(contentType, ";")[0]))
+	switch mediaType {
+	case "image/jpeg", "image/jpg":
+		return ".jpg"
+	case "image/png":
+		return ".png"
+	case "image/webp":
+		return ".webp"
+	case "image/gif":
+		return ".gif"
+	case "image/avif":
+		return ".avif"
+	}
+
+	if mediaType != "" {
+		if exts, err := mime.ExtensionsByType(mediaType); err == nil {
+			for _, ext := range exts {
+				if isAllowedBundleImageExt(ext) {
+					return ext
+				}
+			}
+		}
+	}
+	return ""
 }
 
 func firstStringFromMap(root map[string]interface{}, keys ...string) string {

@@ -11,7 +11,7 @@ import {
   Star,
   ExternalLink,
   LogOut,
-  UserRound,
+  Compass,
   Sparkles,
   Images,
   PanelLeftClose,
@@ -37,21 +37,21 @@ export default function AdminSidebar() {
       <div className="relative z-10 flex h-full flex-col">
         <div className="border-b border-white/10 px-4 py-5 md:px-6 md:py-6">
           <div className="hidden items-center gap-3 md:flex">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-400/14 text-sky-200 ring-1 ring-sky-300/18">
-              <UserRound size={22} />
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0d9488] text-white shadow-[0_12px_24px_-12px_rgba(13,148,136,0.9)] ring-1 ring-teal-300/30">
+              <Compass size={22} />
             </div>
             <div>
-              <h1 className="text-lg font-semibold tracking-[0.08em] text-white">Janet Admin</h1>
-              <p className="mt-1 text-xs uppercase tracking-[0.24em] text-slate-300">Content Control Room</p>
+              <h1 className="font-display text-lg font-bold tracking-tight text-white">Janet Admin</h1>
+              <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#5eead4]/85">Content Studio</p>
             </div>
           </div>
           <div className="flex justify-center md:hidden">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-400/14 text-sky-200 ring-1 ring-sky-300/18">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0d9488] text-white ring-1 ring-teal-300/30">
               <PanelLeftClose size={20} />
             </div>
           </div>
-          <p className="mt-4 hidden items-center gap-1 text-xs text-slate-300 md:flex">
-            <Sparkles size={12} />
+          <p className="mt-4 hidden items-center gap-1.5 text-xs text-slate-300/90 md:flex">
+            <Sparkles size={12} className="text-[#5eead4]" />
             Unified dashboard workspace
           </p>
         </div>

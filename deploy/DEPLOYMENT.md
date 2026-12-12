@@ -117,11 +117,15 @@ logrotate -d /etc/logrotate.d/tour-guide-frontend
 仓库提供：`deploy/nginx/frontend.conf`
 
 核心行为：
-- `80` 端口接入
+- `80` 端口接入并重定向至 `443` HTTPS
 - 反向代理到 `127.0.0.1:3000`（frontend service）
 - `/api/` 与 `/uploads/` 反向代理到 `127.0.0.1:8080`（backend service）
 - 透传 `X-Forwarded-*`
 - 对 `/_next/static/` 开缓存头
+- `client_max_body_size 100m`（与后端社媒离线包导入上限 `100 MiB` 对齐，避免上传 `.zip` 触发 `413 Request Entity Too Large`）
+- `/api/` 的 `proxy_read_timeout 120s`（兼容社媒同步与离线包解压导入耗时）
+
+> 注意：若线上环境是早期按旧模板（`20m` / `60s`）部署的，升级后请同步调大线上生效配置中的 `client_max_body_size` 与 `/api/` 的 `proxy_read_timeout`，再执行 `nginx -t && systemctl reload nginx`。
 
 服务器部署：
 
@@ -179,13 +183,31 @@ make deploy-frontend \
 
 ## 5. 持续更新流程（推荐）
 
-### 5.1 仅后端更新
+### 5.1 仅后端更新（注意保护线上 `config.yaml`）
+
+> **重要提醒**：`Makefile` 中的 `build-backend` 会把本地 `backend/configs/`（含本地开发用的 `config.yaml`，如 `8090` 端口和本地数据库密码）一起打进 `backend.tar.gz`。如果线上 `/opt/backend/configs/config.yaml` 已经按生产环境单独配置（如 `8080` 端口、生产库 DSN、生产 JWT Secret），**切勿直接用 `make deploy-backend` 覆盖线上配置**！
+
+推荐的**安全增量更新方式（仅替换二进制，保留线上配置）**：
+
+```bash
+# 1. 本地交叉编译 linux/amd64 二进制
+make build-backend
+
+# 2. 首次建议先备份线上配置
+ssh root@<服务器IP> "cp -a /opt/backend/configs/config.yaml /opt/backend/configs/config.yaml.bak"
+
+# 3. 仅上传新二进制与 VERSION，并重启服务
+scp dist/backend/tour-guide-backend dist/backend/VERSION root@<服务器IP>:/opt/backend/
+ssh root@<服务器IP> "systemctl restart tour-guide-backend && systemctl --no-pager --full status tour-guide-backend | head -n 20"
+```
+
+仅当确认本地 `backend/configs/config.yaml` 已按线上参数配置或新服务器首次初始化时，再使用整包覆盖：
 
 ```bash
 make deploy-backend SSH_HOST=<服务器IP> SSH_USER=root REMOTE_DIR=/opt
 ```
 
-如遇 TikTok 同步突然失效，升级后端前建议先检查并更新 `yt-dlp`：
+如服务器需要在线直连同步 TikTok 且遇到失效，升级前可检查并更新 `yt-dlp`（若线上无代理，建议改走下方第 6.2 节的**离线 `.zip` 包导入**，无需在线抓外网）：
 
 ```bash
 yt-dlp --version
@@ -195,7 +217,12 @@ chmod +x /usr/local/bin/yt-dlp
 
 ### 5.2 仅前端更新
 
+> **重要提醒**：
+> 1. 构建生产包前务必确保当前终端**未导出** `NEXT_PUBLIC_API_URL=http://localhost:8090`，以免前端把请求打向本地地址；
+> 2. 前端字体（`Inter`、`Plus Jakarta Sans`）通过 `next/font/google` 在**本地构建阶段**拉取并自托管打包进 `.next/static/media/`，因此**线上无代理服务器完全不需要访问 Google Fonts**。
+
 ```bash
+unset NEXT_PUBLIC_API_URL
 make deploy-frontend SSH_HOST=<服务器IP> SSH_USER=root REMOTE_DIR=/opt
 ```
 
@@ -240,7 +267,28 @@ make deploy-data \
 
 注意：该流程是“覆盖式更新”，会重建远端同名数据库。
 
+### 6.2 无代理线上环境：社媒内容离线数据包导出/导入（推荐）
+
+如果线上生产服务器**没有外网代理、无法直连 Instagram / TikTok**，不需要为服务器配置代理，直接走单文件 `.zip` 离线导入覆盖即可（详细说明见 `docs/social-offline-bundle.zh-CN.md`）：
+
+1. **在可访问外网的本地环境导出 `.zip`**：
+   - **后台界面导出**：本地 `/admin/settings` → `Social Integrations` → 先点 `Sync All` → 再点 **Export Bundle (.zip)**；
+   - **或命令行直接抓取导出**（无需启动本地前端与 MySQL）：
+     ```bash
+     cd backend
+     go run ./cmd/social_export \
+       --instagram "https://www.instagram.com/<yourhandle>/" \
+       --tiktok "https://www.tiktok.com/@<yourhandle>" \
+       --limit 12 \
+       --out ./social-bundle.zip
+     ```
+2. **在线上生产后台导入覆盖**：
+   - 登录线上 `https://<你的域名>/admin/settings` → `Social Integrations` → 点击 **Import & Overwrite (.zip)** 上传该文件；
+   - 后端会先校验 `.zip` 完整性，再**清空目标平台 `uploads/social/{platform}/` 下的所有旧图片并原子替换**、全量覆盖 `configs.social_feed_cache`、同步更新 `profile_url` 与 Footer 社媒链接（不导出也不覆盖敏感密钥）。
+
 ## 7. 线上验证清单
+
+1. **服务与日志健康检查**：
 
 ```bash
 systemctl status tour-guide-backend --no-pager
@@ -251,6 +299,10 @@ curl -I http://127.0.0.1
 journalctl -u tour-guide-backend -n 100 --no-pager
 tail -n 100 /var/log/tour-guide/frontend.log
 ```
+
+2. **页面与核心功能冒烟验证**：
+   - 前台首页（Hero、精选行程、评价卡片、社媒双轨轮播及本地图片无裂图）、行程详情排期弹窗、`/blog`、`/reviews`、`/contact`；
+   - 后台 `/admin/login`、仪表盘与各管理页面切页动效、`/admin/settings` 离线包导入后卡片数与 Footer 社媒链接同步生效。
 
 ## 7.1 SSR 访问后端的环境变量
 
@@ -278,4 +330,5 @@ tail -n 100 /var/log/tour-guide/frontend.log
 - 增加 `install-services`、`restart-*` 运维目标
 - 增加 `deploy-data` 数据覆盖发布链路
 - systemd 模板增加 `EnvironmentFile`、启动前检查、日志与资源限制
-- Nginx 配置增加静态资源缓存和代理超时设置
+- Nginx 配置增加静态资源缓存、`client_max_body_size 100m` 与 `/api/` 120s 代理超时设置
+- 支持无代理线上环境的社媒 `.zip` 离线数据包导出与原子覆盖导入（含 CLI 工具 `backend/cmd/social_export`）

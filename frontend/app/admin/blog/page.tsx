@@ -204,10 +204,10 @@ export default function BlogAdmin() {
   };
 
   return (
-    <div className="fade-up flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-wide">Manage Blog Posts</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-950">Manage Blog Posts</h1>
           <p className="mt-2 text-sm text-slate-500">
             Highlight priority stories, edit in-place, and keep publishing flow aligned with reviews and contacts.
           </p>
@@ -226,7 +226,7 @@ export default function BlogAdmin() {
             });
             setCoverImageFile(null);
           }}
-          className="btn-primary inline-flex items-center gap-2 px-4 py-2"
+          className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
         >
           <Plus size={18} />
           New Post
@@ -244,7 +244,7 @@ export default function BlogAdmin() {
                 setPageSize(Number.parseInt(event.target.value, 10));
                 setCurrentPage(1);
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5"
+              className="rounded-xl border border-[#c6d8d6] bg-white px-3 py-1.5"
             >
               {[5, 10, 20, 50].map((size) => (
                 <option key={size} value={size}>
@@ -255,7 +255,7 @@ export default function BlogAdmin() {
           </label>
         </div>
         <span className="inline-flex items-center gap-2">
-          {isSavingOrder && <LoaderCircle size={16} className="animate-spin" />}
+          {isSavingOrder && <LoaderCircle size={16} className="animate-spin text-[#0d9488]" />}
           {isSavingOrder ? 'Saving order...' : 'Drag cards or pin flagship articles to the top'}
         </span>
       </div>
@@ -269,14 +269,14 @@ export default function BlogAdmin() {
             onDragStart={() => setDraggingId(post.id)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => handleDrop(post.id)}
-            className={`admin-panel overflow-hidden p-5 transition ${draggingId === post.id ? 'scale-[0.99] opacity-60' : ''}`}
+            className={`admin-panel overflow-hidden p-5 transition hover:border-[#99f6e4] ${draggingId === post.id ? 'scale-[0.99] opacity-60' : ''}`}
           >
             <div className="flex flex-col gap-5 lg:flex-row">
-              <button type="button" className="cursor-grab self-start pt-1 text-slate-400 hover:text-slate-700" aria-label="Drag to reorder">
+              <button type="button" className="cursor-grab self-start pt-1 text-slate-400 hover:text-[#0f766e]" aria-label="Drag to reorder">
                 <GripVertical size={20} />
               </button>
 
-              <div className="h-44 overflow-hidden rounded-[1.2rem] border border-slate-200 bg-slate-100 lg:w-72">
+              <div className="h-44 overflow-hidden rounded-[1.2rem] border border-[#e2eceb] bg-[#f2f8f7] lg:w-72">
                 {post.cover_image ? (
                   <img src={withPublicOrigin(post.cover_image)} alt={post.title} className="h-full w-full object-cover" />
                 ) : (
@@ -286,20 +286,20 @@ export default function BlogAdmin() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-xl font-semibold text-slate-900">{post.title}</h3>
+                  <h3 className="font-display text-xl font-bold text-slate-950">{post.title}</h3>
                   {post.category && (
-                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-700">
+                    <span className="rounded-full border border-[#99f6e4] bg-[#f0fdfa] px-3 py-0.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#0f766e]">
                       {post.category}
                     </span>
                   )}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                   <span className="inline-flex items-center gap-2">
-                    <BookOpen size={14} />
+                    <BookOpen size={14} className="text-[#0d9488]" />
                     {post.author || 'Unknown author'}
                   </span>
                   <span className="inline-flex items-center gap-2">
-                    <CalendarDays size={14} />
+                    <CalendarDays size={14} className="text-[#0d9488]" />
                     {formatDate(post.created_at)}
                   </span>
                   <span>{post.tags || 'No tags'}</span>
@@ -310,13 +310,13 @@ export default function BlogAdmin() {
               </div>
 
               <div className="flex gap-2 lg:justify-end">
-                <button onClick={() => handlePinToTop(post.id)} className="text-amber-600 hover:text-amber-800" title="Pin to top">
+                <button onClick={() => handlePinToTop(post.id)} className="text-amber-600 transition hover:text-amber-800" title="Pin to top">
                   <ArrowUpToLine size={16} />
                 </button>
-                <button onClick={() => handleEdit(post.id)} className="text-blue-600 hover:text-blue-800" title="Edit">
+                <button onClick={() => handleEdit(post.id)} className="text-[#0d9488] transition hover:text-[#0f766e]" title="Edit">
                   <Edit2 size={16} />
                 </button>
-                <button onClick={() => handleDelete(post.id)} className="text-red-600 hover:text-red-800" title="Delete">
+                <button onClick={() => handleDelete(post.id)} className="text-red-600 transition hover:text-red-800" title="Delete">
                   <Trash2 size={16} />
                 </button>
               </div>

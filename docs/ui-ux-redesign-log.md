@@ -80,6 +80,22 @@
 
 ---
 
+## 阶段四：后台管理页面（`/admin/*`）视觉与动效统一（Fresh Coastal Travel）
+- **后台全局样式与动效（`frontend/app/globals.css`、`frontend/app/admin/layout.tsx`）**：
+  - 将 `.admin-shell`、`.admin-panel`、`.admin-kpi-card`、`.admin-sidebar`、`.admin-sidebar-link*`、`.admin-modal-overlay`、`.admin-modal-card` 与 `.admin-quill*` 全部从旧冷蓝/深蓝体系切换为前台一致的 **Fresh Coastal Travel** 配色令牌（雾海绿画布 `#F2F8F7`、深海岸墨绿侧边栏 `#0B1B1B -> #122D2D`、主品牌青绿 `#0D9488`/`#0F766E`、柔和描边 `#E2ECEB`/`#C6D8D6`、聚焦青绿光环与 `Plus Jakarta Sans` 标题字体）；
+  - 在 `AdminLayout` 中为路由切换增加统一的轻量入场动画 `.admin-page-enter`（并补充 `@media (prefers-reduced-motion: reduce)` 兼容），保持与前台弹窗/页面平滑过渡一致；加载态同步升级为海岸风状态胶囊。
+- **后台通用组件统一（`frontend/components/admin/*`）**：
+  - `AdminSidebar.tsx`：品牌图标统一为前台同款 `Compass` 青绿徽标，标题使用 `font-display`；
+  - `AdminModal.tsx`、`ImageUpload.tsx`、`ImageCropInline.tsx`、`Editor.tsx`、`TourAvailabilityEditor.tsx`：统一边框色 `#E2ECEB`、次按钮圆角胶囊样式、排期日历开放日期青绿高亮（与前台 `TourAvailabilityButton` 一致）及富文本全屏蒙层与图片选框色。
+- **后台业务页面统一（`frontend/app/admin/*`）**：
+  - `login/page.tsx`：统一为海岸雾绿渐变背景 + `TourJanet Admin` 品牌徽标 + `.field-input` 输入框样式；
+  - `page.tsx`（Dashboard）、`tours/page.tsx`、`blog/page.tsx`、`carousels/page.tsx`、`reviews/page.tsx`、`contacts/page.tsx`、`settings/page.tsx`：移除所有残留的旧冷蓝/彩虹色标题与徽章，统一为 `font-display` 标题、青绿主徽标与状态胶囊、活力橙主按钮（`.btn-primary`）与柔和卡片悬停反馈。
+- **校验结果**：
+  - `frontend/app/admin/`、`frontend/components/admin/` 与 `frontend/app/globals.css` 残留旧蓝样式检索为 0；
+  - `npx tsc --noEmit`、`npm run lint`（0 error）、`npm run build` 全部通过。
+
+---
+
 ## 后续待办（需人工确认）
 1. Skill 归属已按确认迁移至全局目录（`~/.gemini/config/skills/`，并软链至 T3 Code Antigravity 配置），项目目录已移除 `.agents/`、不随业务代码提交；
 2. 确认无误后可将 `feat/ui-ux-redesign` 合并至 `main`（注意本地 `Makefile` 改动未包含在本次提交内）。

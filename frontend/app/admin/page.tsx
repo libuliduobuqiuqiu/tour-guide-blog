@@ -137,10 +137,10 @@ export default function AdminDashboard() {
   );
 
   const cards = [
-    { name: 'Tours', value: stats.tours, icon: Map, href: '/admin/tours', tone: 'from-blue-600 to-sky-500' },
-    { name: 'Blog Posts', value: stats.posts, icon: BookOpen, href: '/admin/blog', tone: 'from-slate-800 to-slate-600' },
-    { name: 'Contacts', value: stats.contacts, icon: Mail, href: '/admin/contacts', tone: 'from-amber-500 to-orange-500' },
-    { name: 'Pending Reviews', value: pendingReviews.length, icon: MessageSquare, href: '/admin/reviews', tone: 'from-emerald-600 to-teal-500' },
+    { name: 'Tours', value: stats.tours, icon: Map, href: '/admin/tours', tone: 'from-[#0d9488] to-[#14b8a6]' },
+    { name: 'Blog Posts', value: stats.posts, icon: BookOpen, href: '/admin/blog', tone: 'from-[#0f2424] to-[#1f3f3f]' },
+    { name: 'Contacts', value: stats.contacts, icon: Mail, href: '/admin/contacts', tone: 'from-[#ea580c] to-[#f97316]' },
+    { name: 'Pending Reviews', value: pendingReviews.length, icon: MessageSquare, href: '/admin/reviews', tone: 'from-[#0f766e] to-[#0d9488]' },
   ];
 
   const managementSignals = [
@@ -227,23 +227,23 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="fade-up space-y-8">
+    <div className="space-y-8">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-blue-700">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#99f6e4] bg-[#f0fdfa] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#0f766e]">
             <Sparkles size={14} />
             Admin dashboard
           </div>
-          <h1 className="mt-4 text-3xl font-semibold tracking-wide text-slate-950">Operations overview</h1>
+          <h1 className="font-display mt-4 text-3xl font-bold text-slate-950">Operations overview</h1>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-slate-500">
             Centralize content publishing, review moderation, homepage curation, and message follow-up from one workspace.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href="/admin/tours?action=new" prefetch={false} className="btn-primary px-5 py-2.5">
+          <Link href="/admin/tours?action=new" prefetch={false} className="btn-primary px-5 py-2.5 text-sm">
             Publish New Tour
           </Link>
-          <Link href="/admin/blog?action=new" prefetch={false} className="btn-secondary px-5 py-2.5">
+          <Link href="/admin/blog?action=new" prefetch={false} className="btn-secondary px-5 py-2.5 text-sm">
             Write Blog Post
           </Link>
         </div>
@@ -255,15 +255,15 @@ export default function AdminDashboard() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-slate-500">{card.name}</p>
-                <p className="mt-3 text-3xl font-semibold text-slate-950">{card.value}</p>
+                <p className="font-display mt-3 text-3xl font-bold text-slate-950">{card.value}</p>
               </div>
-              <div className={`rounded-2xl bg-gradient-to-br ${card.tone} p-3 text-white shadow-lg`}>
+              <div className={`rounded-2xl bg-gradient-to-br ${card.tone} p-3 text-white shadow-md`}>
                 <card.icon size={20} />
               </div>
             </div>
-            <div className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition group-hover:text-slate-950">
+            <div className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-600 transition group-hover:text-[#0f766e]">
               Open panel
-              <ArrowRight size={16} />
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
             </div>
           </Link>
         ))}
@@ -273,10 +273,10 @@ export default function AdminDashboard() {
         <section className="admin-panel p-6 md:p-7">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl font-semibold text-slate-950">Management signals</h2>
+              <h2 className="font-display text-xl font-bold text-slate-950">Management signals</h2>
               <p className="mt-2 text-sm text-slate-500">These signals help you judge whether the site is ready to present and respond.</p>
             </div>
-            <Link href="/admin/settings" prefetch={false} className="inline-flex items-center gap-2 text-sm font-semibold text-blue-700">
+            <Link href="/admin/settings" prefetch={false} className="inline-flex items-center gap-2 text-sm font-semibold text-[#0d9488] hover:text-[#0f766e]">
               <Settings size={16} />
               Settings
             </Link>
@@ -284,13 +284,13 @@ export default function AdminDashboard() {
 
           <div className="mt-6 grid gap-4">
             {managementSignals.map((signal) => (
-              <div key={signal.label} className="rounded-[1.1rem] border border-slate-200 bg-white/80 p-4">
+              <div key={signal.label} className="rounded-[1.1rem] border border-[#e2eceb] bg-[#f2f8f7]/45 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="text-sm font-semibold text-slate-900">{signal.label}</div>
                     <div className="mt-1 text-sm text-slate-500">{signal.tip}</div>
                   </div>
-                  <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${signal.state === 'healthy' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                  <div className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] ${signal.state === 'healthy' ? 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
                     {signal.state === 'healthy' ? <CheckCircle2 size={14} /> : <CircleAlert size={14} />}
                     {signal.value}
                   </div>
@@ -300,25 +300,25 @@ export default function AdminDashboard() {
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Link href="/admin/reviews" prefetch={false} className="rounded-[1.1rem] border border-slate-200 bg-slate-50 px-4 py-4 transition hover:border-slate-300 hover:bg-white">
-              <div className="inline-flex rounded-xl bg-emerald-100 p-2 text-emerald-700">
+            <Link href="/admin/reviews" prefetch={false} className="rounded-[1.1rem] border border-[#e2eceb] bg-[#f2f8f7]/70 px-4 py-4 transition hover:-translate-y-0.5 hover:border-[#99f6e4] hover:bg-white hover:shadow-sm">
+              <div className="inline-flex rounded-xl bg-[#f0fdfa] p-2.5 text-[#0d9488] ring-1 ring-[#99f6e4]">
                 <Star size={18} />
               </div>
-              <div className="mt-4 text-base font-semibold text-slate-900">Review moderation</div>
+              <div className="font-display mt-4 text-base font-bold text-slate-900">Review moderation</div>
               <p className="mt-2 text-sm text-slate-500">Approve, edit, and prioritize testimonials shown on the site.</p>
             </Link>
-            <Link href="/admin/carousels" prefetch={false} className="rounded-[1.1rem] border border-slate-200 bg-slate-50 px-4 py-4 transition hover:border-slate-300 hover:bg-white">
-              <div className="inline-flex rounded-xl bg-blue-100 p-2 text-blue-700">
+            <Link href="/admin/carousels" prefetch={false} className="rounded-[1.1rem] border border-[#e2eceb] bg-[#f2f8f7]/70 px-4 py-4 transition hover:-translate-y-0.5 hover:border-[#99f6e4] hover:bg-white hover:shadow-sm">
+              <div className="inline-flex rounded-xl bg-[#edf6f5] p-2.5 text-[#0f766e] ring-1 ring-[#c6d8d6]">
                 <Images size={18} />
               </div>
-              <div className="mt-4 text-base font-semibold text-slate-900">Homepage curation</div>
+              <div className="font-display mt-4 text-base font-bold text-slate-900">Homepage curation</div>
               <p className="mt-2 text-sm text-slate-500">Reorder hero content and ensure the primary banner stays aligned with campaigns.</p>
             </Link>
-            <Link href="/admin/contacts" prefetch={false} className="rounded-[1.1rem] border border-slate-200 bg-slate-50 px-4 py-4 transition hover:border-slate-300 hover:bg-white">
-              <div className="inline-flex rounded-xl bg-amber-100 p-2 text-amber-700">
+            <Link href="/admin/contacts" prefetch={false} className="rounded-[1.1rem] border border-[#e2eceb] bg-[#f2f8f7]/70 px-4 py-4 transition hover:-translate-y-0.5 hover:border-[#99f6e4] hover:bg-white hover:shadow-sm">
+              <div className="inline-flex rounded-xl bg-[#fff7ed] p-2.5 text-[#ea580c] ring-1 ring-[#fed7aa]">
                 <Mail size={18} />
               </div>
-              <div className="mt-4 text-base font-semibold text-slate-900">Lead follow-up</div>
+              <div className="font-display mt-4 text-base font-bold text-slate-900">Lead follow-up</div>
               <p className="mt-2 text-sm text-slate-500">Check incoming demand and clear messages that have already been handled.</p>
             </Link>
           </div>
@@ -328,10 +328,10 @@ export default function AdminDashboard() {
           <div className="admin-panel p-6 md:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold text-slate-950">Latest contacts</h2>
+                <h2 className="font-display text-xl font-bold text-slate-950">Latest contacts</h2>
                 <p className="mt-2 text-sm text-slate-500">Recent inquiries worth following up on quickly.</p>
               </div>
-              <Link href="/admin/contacts" prefetch={false} className="text-sm font-semibold text-blue-700">
+              <Link href="/admin/contacts" prefetch={false} className="text-sm font-semibold text-[#0d9488] hover:text-[#0f766e]">
                 View all
               </Link>
             </div>
@@ -350,7 +350,7 @@ export default function AdminDashboard() {
                     }}
                     role="button"
                     tabIndex={0}
-                    className="block w-full rounded-[1rem] border border-slate-200 bg-white px-4 py-4 text-left transition hover:border-slate-300 hover:bg-slate-50"
+                    className="block w-full rounded-[1rem] border border-[#e2eceb] bg-white px-4 py-4 text-left transition hover:border-[#99f6e4] hover:bg-[#f0fdfa]/50"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -364,7 +364,7 @@ export default function AdminDashboard() {
                           event.stopPropagation();
                           handleHideContactFromDashboard(contact.id);
                         }}
-                        className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 transition hover:border-slate-300 hover:text-slate-700"
+                        className="rounded-full border border-[#e2eceb] bg-white p-1.5 text-slate-400 transition hover:border-[#0d9488] hover:text-[#0f766e]"
                         aria-label={`Hide contact ${contact.id} from dashboard`}
                       >
                         <X size={14} />
@@ -373,7 +373,7 @@ export default function AdminDashboard() {
                   </div>
                 ))
               ) : (
-                <div className="rounded-[1rem] border border-dashed border-slate-200 px-4 py-10 text-center text-sm text-slate-500">
+                <div className="rounded-[1rem] border border-dashed border-[#c6d8d6] px-4 py-10 text-center text-sm text-slate-500">
                   No contact messages waiting on the dashboard.
                 </div>
               )}
@@ -383,10 +383,10 @@ export default function AdminDashboard() {
           <div className="admin-panel p-6 md:p-7">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold text-slate-950">Pending review queue</h2>
+                <h2 className="font-display text-xl font-bold text-slate-950">Pending review queue</h2>
                 <p className="mt-2 text-sm text-slate-500">Testimonials waiting for moderation or polishing.</p>
               </div>
-              <Link href="/admin/reviews" prefetch={false} className="text-sm font-semibold text-blue-700">
+              <Link href="/admin/reviews" prefetch={false} className="text-sm font-semibold text-[#0d9488] hover:text-[#0f766e]">
                 View all
               </Link>
             </div>
@@ -405,13 +405,13 @@ export default function AdminDashboard() {
                     }}
                     role="button"
                     tabIndex={0}
-                    className="block w-full rounded-[1rem] border border-slate-200 bg-white px-4 py-4 text-left transition hover:border-slate-300 hover:bg-slate-50"
+                    className="block w-full rounded-[1rem] border border-[#e2eceb] bg-white px-4 py-4 text-left transition hover:border-[#99f6e4] hover:bg-[#f0fdfa]/50"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex items-center gap-3">
                           <div className="text-sm font-semibold text-slate-900">{review.username}</div>
-                          <div className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-700">
+                          <div className="rounded-full border border-amber-200 bg-amber-50 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">
                             Pending
                           </div>
                         </div>
@@ -426,7 +426,7 @@ export default function AdminDashboard() {
                           event.stopPropagation();
                           handleHideReviewFromDashboard(review.id);
                         }}
-                        className="rounded-full border border-slate-200 bg-white p-1.5 text-slate-400 transition hover:border-slate-300 hover:text-slate-700"
+                        className="rounded-full border border-[#e2eceb] bg-white p-1.5 text-slate-400 transition hover:border-[#0d9488] hover:text-[#0f766e]"
                         aria-label={`Hide review ${review.id} from dashboard`}
                       >
                         <X size={14} />
@@ -435,7 +435,7 @@ export default function AdminDashboard() {
                   </div>
                 ))
               ) : (
-                <div className="rounded-[1rem] border border-dashed border-slate-200 px-4 py-10 text-center text-sm text-slate-500">
+                <div className="rounded-[1rem] border border-dashed border-[#c6d8d6] px-4 py-10 text-center text-sm text-slate-500">
                   No pending reviews.
                 </div>
               )}
@@ -448,22 +448,22 @@ export default function AdminDashboard() {
         {selectedContact && (
           <div className="space-y-5">
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Name</div>
+              <div className="rounded-2xl border border-[#e2eceb] bg-[#f2f8f7]/70 px-4 py-3">
+                <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0f766e]">Name</div>
                 <div className="mt-1 text-base font-medium text-slate-900">{selectedContact.name}</div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Email</div>
+              <div className="rounded-2xl border border-[#e2eceb] bg-[#f2f8f7]/70 px-4 py-3">
+                <div className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0f766e]">Email</div>
                 <div className="mt-1 break-all text-base font-medium text-slate-900">{selectedContact.email}</div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
+            <div className="rounded-2xl border border-[#e2eceb] bg-white px-4 py-4">
               <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Subject</div>
               <div className="mt-1 text-base font-medium text-slate-900">{selectedContact.subject || 'No subject'}</div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
+            <div className="rounded-2xl border border-[#e2eceb] bg-white px-4 py-4">
               <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Message</div>
               <div className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{selectedContact.message}</div>
             </div>
@@ -477,14 +477,14 @@ export default function AdminDashboard() {
               <button
                 type="button"
                 onClick={() => handleHideContactFromDashboard(selectedContact.id)}
-                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="btn-secondary px-4 py-2 text-sm"
               >
                 Hide From Dashboard
               </button>
               <button
                 type="button"
                 onClick={() => handleDeleteContact(selectedContact.id)}
-                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2 text-sm font-medium text-white"
+                className="inline-flex items-center gap-2 rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
               >
                 <Trash2 size={16} />
                 Delete
@@ -607,20 +607,20 @@ export default function AdminDashboard() {
                 <button
                   type="button"
                   onClick={() => handleHideReviewFromDashboard(editingReview.id)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  className="btn-secondary px-4 py-2 text-sm"
                 >
                   Hide From Dashboard
                 </button>
                 <button
                   type="button"
                   onClick={() => handleDeleteReview(editingReview.id)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                  className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50/70 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100"
                 >
                   <Trash2 size={16} />
                   Delete
                 </button>
               </div>
-              <button type="submit" disabled={isSavingReview} className="btn-primary px-5 py-2.5 disabled:opacity-60">
+              <button type="submit" disabled={isSavingReview} className="btn-primary px-5 py-2.5 text-sm disabled:opacity-60">
                 {isSavingReview ? 'Saving...' : 'Save Changes'}
               </button>
             </div>

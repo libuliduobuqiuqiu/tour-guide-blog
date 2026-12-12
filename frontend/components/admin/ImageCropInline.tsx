@@ -68,7 +68,7 @@ export default function ImageCropInline({
       containerStyle: {
         width: `${cropWidth}px`,
         height: `${cropHeight}px`,
-        background: '#dbe4f0',
+        background: '#edf6f5',
         borderRadius: '1.5rem',
       },
       cropAreaStyle: {
@@ -135,9 +135,9 @@ export default function ImageCropInline({
   if (!file) return null;
 
   return (
-    <div className="mt-5 rounded-[1.5rem] border border-slate-200 bg-slate-50/80 p-5">
-      <div className="flex flex-col gap-2 border-b border-slate-200 pb-4">
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+    <div className="mt-5 rounded-[1.5rem] border border-[#e2eceb] bg-[#f2f8f7]/80 p-5">
+      <div className="flex flex-col gap-2 border-b border-[#e2eceb] pb-4">
+        <h3 className="font-display text-base font-bold text-slate-950">{title}</h3>
         <p className="text-sm text-slate-500">
           Drag the image to frame the visible area. This cropper follows the fixed-frame interaction pattern used by mainstream image upload tools.
         </p>
@@ -168,14 +168,14 @@ export default function ImageCropInline({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm leading-6 text-slate-600">
-            <p className="font-medium text-slate-900">Output Size</p>
+          <div className="rounded-2xl border border-[#e2eceb] bg-white px-4 py-4 text-sm leading-6 text-slate-600">
+            <p className="font-semibold text-slate-900">Output Size</p>
             <p className="mt-2">{outputWidth} × {outputHeight}px</p>
             <p>Display position: top center</p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm leading-6 text-slate-600">
-            <p className="font-medium text-slate-900">How To Use</p>
+          <div className="rounded-2xl border border-[#e2eceb] bg-white px-4 py-4 text-sm leading-6 text-slate-600">
+            <p className="font-semibold text-slate-900">How To Use</p>
             <p className="mt-2">Drag to move the image inside the fixed crop frame.</p>
             <p>Use zoom only when you need finer framing.</p>
           </div>
@@ -189,7 +189,7 @@ export default function ImageCropInline({
               step={0.01}
               value={zoom}
               onChange={(event) => setZoom(Number(event.target.value))}
-              className="mt-3 w-full"
+              className="mt-3 w-full accent-[#0d9488]"
             />
             <div className="mt-2 text-xs text-slate-500">{zoom.toFixed(2)}x</div>
           </div>

@@ -512,7 +512,7 @@ export default function Editor({ value, onChange }: EditorProps) {
 
   if (isFullscreen) {
     return createPortal(
-      <div className="fixed inset-0 z-[180] bg-slate-950/55 p-4 md:p-6">
+      <div className="fixed inset-0 z-[180] bg-[#0b1b1b]/65 backdrop-blur-sm fade-in p-4 md:p-6">
         {editorContent}
       </div>,
       document.body,

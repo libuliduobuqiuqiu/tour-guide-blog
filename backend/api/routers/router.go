@@ -134,6 +134,8 @@ func registerAPIAdminAliases(protected *gin.RouterGroup) {
 	protected.PUT("/social/settings", handlers.UpdateSocialSettings)
 	protected.GET("/social/status", handlers.GetSocialStatus)
 	protected.POST("/social/sync", handlers.SyncSocialFeed)
+	protected.GET("/social/export", handlers.ExportSocialBundle)
+	protected.POST("/social/import", handlers.ImportSocialBundle)
 
 	protected.POST("/upload", handlers.UploadImage)
 	protected.GET("/stats", handlers.GetAdminStats)

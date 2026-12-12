@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"io"
 	"net"
 	"net/http"
@@ -158,4 +159,70 @@ func SyncSocialFeed(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Social feed synced"})
+}
+
+const maxSocialBundleUploadBytes = 100 << 20 // 100 MiB
+
+func ExportSocialBundle(c *gin.Context) {
+	scope := strings.TrimSpace(c.DefaultQuery("scope", "all"))
+	bundleBytes, filename, err := service.Social.ExportBundle(scope)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.Header("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, filename))
+	c.Header("Cache-Control", "no-store")
+	c.Data(http.StatusOK, "application/zip", bundleBytes)
+}
+
+func ImportSocialBundle(c *gin.Context) {
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxSocialBundleUploadBytes)
+
+	fileHeader, err := c.FormFile("file")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "bundle zip file is required"})
+		return
+	}
+	if fileHeader.Size <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "bundle zip file is empty"})
+		return
+	}
+	if fileHeader.Size > maxSocialBundleUploadBytes {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "bundle zip file exceeds 100MB limit"})
+		return
+	}
+
+	file, err := fileHeader.Open()
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "failed to open uploaded bundle"})
+		return
+	}
+	defer file.Close()
+
+	zipBytes, err := io.ReadAll(io.LimitReader(file, maxSocialBundleUploadBytes+1))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "failed to read uploaded bundle"})
+		return
+	}
+	if len(zipBytes) > maxSocialBundleUploadBytes {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "bundle zip file exceeds 100MB limit"})
+		return
+	}
+
+	result, err := service.Social.ImportBundle(zipBytes)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	status, _ := service.Social.GetStatus()
+	settings, _ := service.Social.GetAdminSettings()
+
+	c.JSON(http.StatusOK, gin.H{
+		"message":  "Social bundle imported and overwritten successfully",
+		"result":   result,
+		"status":   status,
+		"settings": settings,
+	})
 }

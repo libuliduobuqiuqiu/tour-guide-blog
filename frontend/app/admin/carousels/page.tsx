@@ -151,10 +151,10 @@ export default function CarouselsAdmin() {
   };
 
   return (
-    <div className="fade-up flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-wide">Manage Carousels</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-950">Manage Carousels</h1>
           <p className="mt-2 text-sm text-slate-500">
             Keep homepage hero slides in a clear priority order with the same interaction model as reviews.
           </p>
@@ -170,7 +170,7 @@ export default function CarouselsAdmin() {
               is_active: true,
             })
           }
-          className="btn-primary inline-flex items-center gap-2 px-4 py-2"
+          className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
         >
           <Plus size={18} />
           Add Carousel
@@ -188,7 +188,7 @@ export default function CarouselsAdmin() {
                 setPageSize(Number.parseInt(event.target.value, 10));
                 setCurrentPage(1);
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5"
+              className="rounded-xl border border-[#c6d8d6] bg-white px-3 py-1.5"
             >
               {[5, 10, 20, 50].map((size) => (
                 <option key={size} value={size}>
@@ -199,7 +199,7 @@ export default function CarouselsAdmin() {
           </label>
         </div>
         <span className="inline-flex items-center gap-2">
-          {isSavingOrder && <LoaderCircle size={16} className="animate-spin" />}
+          {isSavingOrder && <LoaderCircle size={16} className="animate-spin text-[#0d9488]" />}
           {isSavingOrder ? 'Saving order...' : 'Drag hero slides or pin priority banners to the top'}
         </span>
       </div>
@@ -213,21 +213,21 @@ export default function CarouselsAdmin() {
             onDragStart={() => setDraggingId(item.id)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => handleDrop(item.id)}
-            className={`admin-panel overflow-hidden p-5 transition ${draggingId === item.id ? 'scale-[0.99] opacity-60' : ''}`}
+            className={`admin-panel overflow-hidden p-5 transition hover:border-[#99f6e4] ${draggingId === item.id ? 'scale-[0.99] opacity-60' : ''}`}
           >
             <div className="flex flex-col gap-5 lg:flex-row">
-              <button type="button" className="cursor-grab self-start pt-1 text-slate-400 hover:text-slate-700" aria-label="Drag to reorder">
+              <button type="button" className="cursor-grab self-start pt-1 text-slate-400 hover:text-[#0f766e]" aria-label="Drag to reorder">
                 <GripVertical size={20} />
               </button>
 
-              <div className="relative h-44 overflow-hidden rounded-[1.2rem] border border-slate-200 bg-slate-100 lg:w-72">
+              <div className="relative h-44 overflow-hidden rounded-[1.2rem] border border-[#e2eceb] bg-[#f2f8f7] lg:w-72">
                 {item.image_url ? (
                   <img src={withPublicOrigin(item.image_url)} alt={item.title} className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center text-sm text-slate-400">No image</div>
                 )}
                 {!item.is_active && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-slate-950/52 text-sm font-semibold uppercase tracking-[0.18em] text-white">
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#0b1b1b]/55 text-sm font-semibold uppercase tracking-[0.18em] text-white">
                     Inactive
                   </div>
                 )}
@@ -235,31 +235,31 @@ export default function CarouselsAdmin() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-xl font-semibold text-slate-900">{item.title || 'Untitled carousel'}</h3>
-                  <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${item.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>
+                  <h3 className="font-display text-xl font-bold text-slate-950">{item.title || 'Untitled carousel'}</h3>
+                  <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold uppercase tracking-[0.16em] ${item.is_active ? 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]' : 'border-slate-200 bg-slate-100 text-slate-600'}`}>
                     {item.is_active ? 'Active' : 'Hidden'}
                   </span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                   <span className="inline-flex items-center gap-2">
-                    <Images size={14} />
+                    <Images size={14} className="text-[#0d9488]" />
                     Order {item.sort_order}
                   </span>
                   <span className="inline-flex items-center gap-2 break-all">
-                    <ExternalLink size={14} />
+                    <ExternalLink size={14} className="text-[#0d9488]" />
                     {item.link_url || 'No link URL'}
                   </span>
                 </div>
               </div>
 
               <div className="flex gap-2 lg:justify-end">
-                <button onClick={() => handlePinToTop(item.id)} className="text-amber-600 hover:text-amber-800" title="Pin to top">
+                <button onClick={() => handlePinToTop(item.id)} className="text-amber-600 transition hover:text-amber-800" title="Pin to top">
                   <ArrowUpToLine size={16} />
                 </button>
-                <button onClick={() => { setEditing(item); setImageFile(null); }} className="text-blue-600 hover:text-blue-800" title="Edit">
+                <button onClick={() => { setEditing(item); setImageFile(null); }} className="text-[#0d9488] transition hover:text-[#0f766e]" title="Edit">
                   <Edit2 size={16} />
                 </button>
-                <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-800" title="Delete">
+                <button onClick={() => handleDelete(item.id)} className="text-red-600 transition hover:text-red-800" title="Delete">
                   <Trash2 size={16} />
                 </button>
               </div>

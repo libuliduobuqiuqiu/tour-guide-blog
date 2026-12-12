@@ -47,15 +47,15 @@ export default function AdminModal({
     <div className="admin-modal-overlay fade-in px-4 py-8 md:px-8 md:py-10" onClick={closeOnOverlayClick ? onClose : undefined}>
       <div className={`mx-auto flex min-h-full w-full items-center ${maxWidthClassName}`}>
         <div className="admin-modal-card scale-in w-full" onClick={(event) => event.stopPropagation()}>
-          <div className="flex items-center justify-between border-b border-slate-200/80 px-6 py-5 md:px-8">
+          <div className="flex items-center justify-between border-b border-[#e2eceb] px-6 py-5 md:px-8">
             <div>
-              <h2 className="text-xl font-semibold text-slate-950">{title}</h2>
+              <h2 className="font-display text-xl font-bold text-slate-950">{title}</h2>
               <p className="mt-1 text-sm text-slate-500">Detail editing panel with unified admin interactions.</p>
             </div>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-slate-200 bg-white p-2 text-slate-500 transition hover:border-slate-300 hover:text-slate-900"
+              className="rounded-full border border-[#e2eceb] bg-white p-2 text-slate-500 transition hover:border-[#0d9488] hover:bg-[#f0fdfa] hover:text-[#0f766e]"
               aria-label="Close dialog"
             >
               <X size={18} />

@@ -349,10 +349,10 @@ export default function ToursAdmin() {
   };
 
   return (
-    <div className="fade-up flex min-h-full flex-col gap-6">
+    <div className="flex min-h-full flex-col gap-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-wide">Manage Tours</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-950">Manage Tours</h1>
           <p className="mt-2 text-sm text-slate-500">Edit each tour as an ordered route, with one title, image and rich introduction per stop.</p>
         </div>
         <button
@@ -362,7 +362,7 @@ export default function ToursAdmin() {
             setRoutePointImageFiles({});
             setSaveMode('published');
           }}
-          className="btn-primary inline-flex items-center gap-2 px-4 py-2"
+          className="btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
         >
           <Plus size={18} />
           New Tour
@@ -380,7 +380,7 @@ export default function ToursAdmin() {
                 setPageSize(Number.parseInt(event.target.value, 10));
                 setCurrentPage(1);
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5"
+              className="rounded-xl border border-[#c6d8d6] bg-white px-3 py-1.5"
             >
               {[5, 10, 20, 50].map((size) => (
                 <option key={size} value={size}>
@@ -391,7 +391,7 @@ export default function ToursAdmin() {
           </label>
         </div>
         <span className="inline-flex items-center gap-2">
-          {isSavingOrder && <LoaderCircle size={16} className="animate-spin" />}
+          {isSavingOrder && <LoaderCircle size={16} className="animate-spin text-[#0d9488]" />}
           {isSavingOrder ? 'Saving order...' : 'Drag cards or pin important tours to the top'}
         </span>
       </div>
@@ -405,14 +405,14 @@ export default function ToursAdmin() {
               onDragStart={() => setDraggingId(tour.id)}
               onDragOver={(event) => event.preventDefault()}
               onDrop={() => handleDrop(tour.id)}
-              className={`admin-panel overflow-hidden p-5 transition ${draggingId === tour.id ? 'scale-[0.99] opacity-60' : ''}`}
+              className={`admin-panel overflow-hidden p-5 transition hover:border-[#99f6e4] ${draggingId === tour.id ? 'scale-[0.99] opacity-60' : ''}`}
             >
               <div className="flex flex-col gap-5 lg:flex-row">
-                <button type="button" className="cursor-grab self-start pt-1 text-slate-400 hover:text-slate-700" aria-label="Drag to reorder">
+                <button type="button" className="cursor-grab self-start pt-1 text-slate-400 hover:text-[#0f766e]" aria-label="Drag to reorder">
                   <GripVertical size={20} />
                 </button>
 
-                <div className="h-44 overflow-hidden rounded-[1.2rem] border border-slate-200 bg-slate-100 lg:w-72">
+                <div className="h-44 overflow-hidden rounded-[1.2rem] border border-[#e2eceb] bg-[#f2f8f7] lg:w-72">
                   {tour.cover_image ? (
                     <div className="relative h-full w-full">
                       <Image src={withPublicOrigin(tour.cover_image)} alt={tour.title} fill unoptimized className="object-cover" />
@@ -427,15 +427,15 @@ export default function ToursAdmin() {
                     const isDraft = tour.status === 'draft';
                     return (
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-xl font-semibold text-slate-900">{tour.title}</h3>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${isDraft ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}`}>
+                    <h3 className="font-display text-xl font-bold text-slate-950">{tour.title}</h3>
+                    <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold uppercase tracking-[0.16em] ${isDraft ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]'}`}>
                       {isDraft ? 'Draft' : 'Published'}
                     </span>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] ${tour.is_active !== false ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-600'}`}>
+                    <span className={`rounded-full border px-3 py-0.5 text-xs font-semibold uppercase tracking-[0.16em] ${tour.is_active !== false ? 'border-[#c6d8d6] bg-[#edf6f5] text-[#0f766e]' : 'border-slate-200 bg-slate-100 text-slate-600'}`}>
                       {tour.is_active !== false ? 'Visible' : 'Hidden'}
                     </span>
                     {editing?.id === tour.id && saveMode === 'draft' && (
-                      <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-blue-800">
+                      <span className="rounded-full border border-[#fed7aa] bg-[#fff7ed] px-3 py-0.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#c2410c]">
                         Editing Draft
                       </span>
                     )}
@@ -444,31 +444,31 @@ export default function ToursAdmin() {
                   })()}
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-500">
                     <span className="inline-flex items-center gap-2">
-                      <MapPinned size={14} />
+                      <MapPinned size={14} className="text-[#0d9488]" />
                       {tour.location || 'No location'}
                     </span>
                     <span>{tour.duration || 'No duration'}</span>
-                    <span>{tour.currency_symbol?.trim() || ''}{tour.price || 0}</span>
+                    <span className="font-semibold text-slate-700">{tour.currency_symbol?.trim() || ''}{tour.price || 0}</span>
                     <span>{Array.isArray(tour.route_points) ? tour.route_points.length : 0} stops</span>
                   </div>
                   <p className="mt-4 line-clamp-3 text-sm leading-7 text-slate-600">{tour.description || 'No description yet.'}</p>
                 </div>
 
                 <div className="flex gap-2 lg:justify-end">
-                  <button onClick={() => handlePinToTop(tour.id)} className="text-amber-600 hover:text-amber-800" title="Pin to top">
+                  <button onClick={() => handlePinToTop(tour.id)} className="text-amber-600 transition hover:text-amber-800" title="Pin to top">
                     <ArrowUpToLine size={16} />
                   </button>
                   <button
                     onClick={() => handleToggleVisibility(tour.id, tour.is_active === false)}
-                    className={tour.is_active !== false ? 'text-slate-500 hover:text-slate-800' : 'text-slate-400 hover:text-slate-700'}
+                    className={tour.is_active !== false ? 'text-slate-500 transition hover:text-slate-900' : 'text-slate-400 transition hover:text-slate-700'}
                     title={tour.is_active !== false ? 'Hide tour' : 'Show tour'}
                   >
                     {tour.is_active !== false ? <Eye size={16} /> : <EyeOff size={16} />}
                   </button>
-                  <button onClick={() => handleEdit(tour.id)} className="text-blue-600 hover:text-blue-800" title="Edit">
+                  <button onClick={() => handleEdit(tour.id)} className="text-[#0d9488] transition hover:text-[#0f766e]" title="Edit">
                     <Edit2 size={16} />
                   </button>
-                  <button onClick={() => handleDelete(tour.id)} className="text-red-600 hover:text-red-800" title="Delete">
+                  <button onClick={() => handleDelete(tour.id)} className="text-red-600 transition hover:text-red-800" title="Delete">
                     <Trash2 size={16} />
                   </button>
                 </div>
@@ -649,10 +649,10 @@ export default function ToursAdmin() {
 
             <div className="space-y-5">
               {(editing?.route_points || []).map((point, index, points) => (
-                <div key={point.key} className="rounded-[1.5rem] border border-slate-200 bg-slate-50/70 p-5">
+                <div key={point.key} className="rounded-[1.5rem] border border-[#e2eceb] bg-[#f2f8f7]/70 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Stop {index + 1}</div>
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#0f766e]">Stop {index + 1}</div>
                       <div className="mt-1 text-sm text-slate-600">Maintain the travel order shown on the frontend timeline.</div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -666,7 +666,7 @@ export default function ToursAdmin() {
                           });
                         }}
                         disabled={index === 0}
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-full border border-[#c6d8d6] bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-[#0d9488] hover:text-[#0f766e] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <span className="inline-flex items-center gap-1">
                           <ArrowUp size={14} />
@@ -683,7 +683,7 @@ export default function ToursAdmin() {
                           });
                         }}
                         disabled={index === points.length - 1}
-                        className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-full border border-[#c6d8d6] bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition hover:border-[#0d9488] hover:text-[#0f766e] disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <span className="inline-flex items-center gap-1">
                           <ArrowDown size={14} />
@@ -704,7 +704,7 @@ export default function ToursAdmin() {
                             return next;
                           });
                         }}
-                        className="rounded-xl border border-rose-200 bg-white px-3 py-2 text-sm text-rose-600"
+                        className="rounded-full border border-red-200 bg-white px-3.5 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
                       >
                         <span className="inline-flex items-center gap-1">
                           <Trash2 size={14} />
@@ -808,7 +808,7 @@ export default function ToursAdmin() {
               type="button"
               disabled={loading}
               onClick={(event) => void handleSave(event, 'draft')}
-              className="rounded-[0.8rem] border border-amber-200 bg-amber-50 px-5 py-2.5 font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-full border border-amber-200 bg-amber-50 px-5 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading && saveMode === 'draft' ? 'Saving Draft...' : 'Save Draft'}
             </button>

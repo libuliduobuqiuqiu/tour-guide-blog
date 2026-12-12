@@ -257,21 +257,21 @@ export default function ReviewsAdmin() {
   };
 
   return (
-    <div className="fade-up relative flex min-h-full flex-col">
+    <div className="relative flex min-h-full flex-col">
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-wide">Manage Reviews</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-950">Manage Reviews</h1>
           <p className="mt-2 text-sm text-slate-500">
             Drag cards to change display order. Pending reviews stay hidden until approved.
           </p>
         </div>
-        <div className="flex gap-4">
-          <button onClick={handleGenerate} className="btn-secondary px-4 py-2 flex items-center gap-2">
-            <Wand2 size={20} />
+        <div className="flex flex-wrap gap-3">
+          <button onClick={handleGenerate} className="btn-secondary px-4 py-2 text-sm flex items-center gap-2">
+            <Wand2 size={18} />
             Generate Initial
           </button>
-          <button onClick={startCreate} className="btn-primary px-4 py-2 flex items-center gap-2">
-            <Plus size={20} />
+          <button onClick={startCreate} className="btn-primary px-5 py-2.5 text-sm flex items-center gap-2">
+            <Plus size={18} />
             Add Review
           </button>
         </div>
@@ -281,22 +281,22 @@ export default function ReviewsAdmin() {
             <form onSubmit={handleSave} className="space-y-4">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-sm font-medium">Username</label>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Username</label>
                   <input
                     type="text"
                     required
                     value={editing?.username || ''}
                     onChange={(e) => setEditing({ ...editing!, username: e.target.value })}
-                    className="w-full border rounded p-2"
+                    className="w-full px-3.5 py-2.5"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium">Country</label>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Country</label>
                   <select
                     required
                     value={editing?.country || ''}
                     onChange={(e) => setEditing({ ...editing!, country: e.target.value })}
-                    className="w-full border rounded p-2"
+                    className="w-full px-3.5 py-2.5"
                   >
                     <option value="">Select country</option>
                     {COUNTRIES.map((country) => (
@@ -307,20 +307,20 @@ export default function ReviewsAdmin() {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium">Review Date</label>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Review Date</label>
                   <input
                     type="date"
                     value={toDateInput(editing?.review_date)}
                     onChange={(e) => setEditing({ ...editing!, review_date: e.target.value || null })}
-                    className="w-full border rounded p-2"
+                    className="w-full px-3.5 py-2.5"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium">Rating</label>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Rating</label>
                   <select
                     value={editing?.rating}
                     onChange={(e) => setEditing({ ...editing!, rating: parseInt(e.target.value, 10) })}
-                    className="w-full border rounded p-2"
+                    className="w-full px-3.5 py-2.5"
                   >
                     {[1, 2, 3, 4, 5].map((r) => (
                       <option key={r} value={r}>
@@ -332,19 +332,19 @@ export default function ReviewsAdmin() {
               </div>
 
               <div>
-                <label className="mb-1 block text-sm font-medium">Content</label>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">Content</label>
                 <textarea
                   rows={5}
                   value={editing?.content || ''}
                   onChange={(e) => setEditing({ ...editing!, content: e.target.value })}
-                  className="w-full border rounded p-2"
+                  className="w-full px-3.5 py-2.5"
                 />
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium">Photos</label>
-                <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 p-4">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700">
+                <label className="mb-2 block text-sm font-medium text-slate-700">Photos</label>
+                <div className="rounded-2xl border border-dashed border-[#c6d8d6] bg-[#f2f8f7]/70 p-4">
+                  <label className="btn-secondary inline-flex cursor-pointer items-center gap-2 px-4 py-2 text-sm">
                     <Plus size={16} />
                     <span>Add Photos</span>
                     <input
@@ -363,24 +363,24 @@ export default function ReviewsAdmin() {
                   {(currentPhotos.length > 0 || selectedPhotos.length > 0) && (
                     <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
                       {currentPhotos.map((photo, index) => (
-                        <div key={`${photo}-${index}`} className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                        <div key={`${photo}-${index}`} className="relative overflow-hidden rounded-2xl border border-[#e2eceb] bg-white">
                           <img src={withPublicOrigin(photo)} alt="" className="h-28 w-full object-cover" />
                           <button
                             type="button"
                             onClick={() => handleRemoveExistingPhoto(index)}
-                            className="absolute right-2 top-2 rounded-full bg-slate-950/65 p-1 text-white"
+                            className="absolute right-2 top-2 rounded-full bg-[#0b1b1b]/70 p-1 text-white transition hover:bg-[#0b1b1b]"
                           >
                             <X size={14} />
                           </button>
                         </div>
                       ))}
                       {selectedPhotos.map((photo, index) => (
-                        <div key={`${photo.file.name}-${index}`} className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                        <div key={`${photo.file.name}-${index}`} className="relative overflow-hidden rounded-2xl border border-[#e2eceb] bg-white">
                           <img src={photo.previewUrl} alt="" className="h-28 w-full object-cover" />
                           <button
                             type="button"
                             onClick={() => handleRemoveSelectedPhoto(index)}
-                            className="absolute right-2 top-2 rounded-full bg-slate-950/65 p-1 text-white"
+                            className="absolute right-2 top-2 rounded-full bg-[#0b1b1b]/70 p-1 text-white transition hover:bg-[#0b1b1b]"
                           >
                             <X size={14} />
                           </button>
@@ -391,7 +391,7 @@ export default function ReviewsAdmin() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm font-medium">
+              <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
                 <input
                   type="checkbox"
                   checked={editing?.is_active || false}
@@ -400,11 +400,11 @@ export default function ReviewsAdmin() {
                 Approved and visible on the site
               </label>
 
-              <div className="mt-6 flex justify-end gap-2">
-                <button type="button" onClick={resetEditor} className="px-4 py-2 btn-secondary">
+              <div className="mt-6 flex justify-end gap-3">
+                <button type="button" onClick={resetEditor} className="px-5 py-2.5 text-sm btn-secondary">
                   Cancel
                 </button>
-                <button type="submit" className="px-4 py-2 btn-primary">
+                <button type="submit" className="px-5 py-2.5 text-sm btn-primary">
                   Save
                 </button>
               </div>
@@ -422,7 +422,7 @@ export default function ReviewsAdmin() {
                 setPageSize(parseInt(event.target.value, 10));
                 setCurrentPage(1);
               }}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5"
+              className="rounded-xl border border-[#c6d8d6] bg-white px-3 py-1.5"
             >
               {[5, 10, 20, 50].map((size) => (
                 <option key={size} value={size}>
@@ -433,7 +433,7 @@ export default function ReviewsAdmin() {
           </label>
         </div>
         <span className="inline-flex items-center gap-2">
-          {isSavingOrder && <LoaderCircle size={16} className="animate-spin" />}
+          {isSavingOrder && <LoaderCircle size={16} className="animate-spin text-[#0d9488]" />}
           {isSavingOrder ? 'Saving order...' : 'Drag to reorder or pin to top'}
         </span>
       </div>
@@ -446,26 +446,26 @@ export default function ReviewsAdmin() {
             onDragStart={() => setDraggingId(item.id)}
             onDragOver={(event) => event.preventDefault()}
             onDrop={() => handleDrop(item.id)}
-            className={`admin-panel p-5 transition ${draggingId === item.id ? 'opacity-60' : ''}`}
+            className={`admin-panel p-5 transition hover:border-[#99f6e4] ${draggingId === item.id ? 'opacity-60' : ''}`}
           >
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex flex-1 items-start gap-4">
                 <button
                   type="button"
-                  className="mt-1 cursor-grab text-slate-400 hover:text-slate-700"
+                  className="mt-1 cursor-grab text-slate-400 hover:text-[#0f766e]"
                   aria-label="Drag to reorder"
                 >
                   <GripVertical size={20} />
                 </button>
 
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-700 to-sky-500 text-sm font-semibold text-white">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0d9488] font-display text-sm font-bold text-white shadow-sm">
                   {getReviewInitial(item.username)}
                 </div>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h3 className="text-lg font-semibold text-slate-900">{item.username}</h3>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${item.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                    <h3 className="font-display text-lg font-bold text-slate-950">{item.username}</h3>
+                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${item.is_active ? 'border-[#99f6e4] bg-[#f0fdfa] text-[#0f766e]' : 'border-amber-200 bg-amber-50 text-amber-700'}`}>
                       {item.is_active ? 'Approved' : 'Pending'}
                     </span>
                   </div>
@@ -482,7 +482,7 @@ export default function ReviewsAdmin() {
                   {item.photos?.length > 0 && (
                     <div className="mt-4 grid grid-cols-3 gap-3">
                       {item.photos.map((photo, index) => (
-                        <div key={`${item.id}-${index}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                        <div key={`${item.id}-${index}`} className="overflow-hidden rounded-2xl border border-[#e2eceb] bg-white">
                           <img src={withPublicOrigin(photo)} alt="" className="h-20 w-full object-cover" />
                         </div>
                       ))}
@@ -494,15 +494,15 @@ export default function ReviewsAdmin() {
               <div className="flex gap-2">
                 <button
                   onClick={() => handlePinToTop(item.id)}
-                  className="text-amber-600 hover:text-amber-800"
+                  className="text-amber-600 transition hover:text-amber-800"
                   title="Pin to top"
                 >
                   <ArrowUpToLine size={16} />
                 </button>
-                <button onClick={() => startEdit(item)} className="text-blue-600 hover:text-blue-800">
+                <button onClick={() => startEdit(item)} className="text-[#0d9488] transition hover:text-[#0f766e]" title="Edit">
                   <Edit2 size={16} />
                 </button>
-                <button onClick={() => handleDelete(item.id)} className="text-red-600 hover:text-red-800">
+                <button onClick={() => handleDelete(item.id)} className="text-red-600 transition hover:text-red-800" title="Delete">
                   <Trash2 size={16} />
                 </button>
               </div>

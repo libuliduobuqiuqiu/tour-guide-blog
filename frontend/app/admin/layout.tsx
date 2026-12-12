@@ -17,7 +17,14 @@ export default function AdminLayout({
   }
 
   if (isAuthenticated === null) {
-    return <div className="min-h-screen flex items-center justify-center text-slate-600">Loading...</div>;
+    return (
+      <div className="admin-shell flex min-h-screen items-center justify-center px-4">
+        <div className="inline-flex items-center gap-3 rounded-full border border-[#e2eceb] bg-white px-5 py-2.5 text-sm font-semibold text-[#0f766e] shadow-sm">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#0d9488]" />
+          Loading workspace...
+        </div>
+      </div>
+    );
   }
 
   if (!isAuthenticated) {
@@ -28,7 +35,7 @@ export default function AdminLayout({
     <div className="admin-shell flex min-h-screen">
       <AdminSidebar />
       <main className="flex min-h-screen min-w-0 flex-1 flex-col px-4 py-6 md:px-8 md:py-8">
-        <div className="mx-auto flex min-h-full w-full max-w-7xl flex-1 flex-col">
+        <div key={pathname} className="admin-page-enter mx-auto flex min-h-full w-full max-w-7xl flex-1 flex-col">
           {children}
         </div>
       </main>

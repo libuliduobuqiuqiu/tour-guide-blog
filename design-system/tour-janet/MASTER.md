@@ -3,7 +3,7 @@
 > **Direction**: Fresh Coastal Travel（方案 4 · 现代活力旅行风）  
 > **Brand Positioning**: Personal private tour guide & travel journal in **Guangzhou** (`Tour Janet`)  
 > **Stack**: Next.js 16 + React 19 + Tailwind CSS v4 + TypeScript + `lucide-react`  
-> **Scope**: Public showcase site (`/`、`/tours`、`/tours/[id]`、`/blog`、`/blog/[id]`、`/reviews`、`/about`、`/contact`) uses this fresh modern travel system; `/admin` retains its isolated control-room layout.
+> **Scope**: Public showcase site (`/`、`/tours`、`/tours/[id]`、`/blog`、`/blog/[id]`、`/reviews`、`/about`、`/contact`) **and** the `/admin` management studio (`/admin/login`、`/admin`、`/admin/tours`、`/admin/blog`、`/admin/carousels`、`/admin/reviews`、`/admin/contacts`、`/admin/settings`) now share this unified Fresh Coastal Travel design system (colors, typography, borders, shadows, and entrance/interaction animations).
 
 ---
 
@@ -26,7 +26,7 @@
 | Crisp Border | `--border` | `#E2ECEB` | Card borders, section hairlines, inputs |
 | Strong Border | `--border-strong` | `#C6D8D6` | Hover borders, input borders |
 | Destructive / Notice | `--danger` | `#DC2626` | Cancellation policy / minimum notice / form errors |
-| Deep Coastal Dark | `--footer-bg` | `#0F2424` | Footer & closing CTA dark banner |
+| Deep Coastal Dark | `--footer-bg` | `#0F2424` | Footer, closing CTA dark banner & `/admin` sidebar (`#0B1B1B -> #122D2D`) |
 
 ---
 

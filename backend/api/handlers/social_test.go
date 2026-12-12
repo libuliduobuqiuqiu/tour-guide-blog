@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"bytes"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -79,4 +81,46 @@ func TestProxySocialImageRejectsInvalidInput(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestImportSocialBundleRejectsMissingOrInvalidZip(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	r.POST("/import", ImportSocialBundle)
+
+	t.Run("missing file field", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/import", nil)
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+		}
+		if !strings.Contains(w.Body.String(), "bundle zip file is required") {
+			t.Fatalf("unexpected body: %s", w.Body.String())
+		}
+	})
+
+	t.Run("invalid zip payload", func(t *testing.T) {
+		var body bytes.Buffer
+		writer := multipart.NewWriter(&body)
+		part, err := writer.CreateFormFile("file", "bad.zip")
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, _ = part.Write([]byte("not-a-valid-zip"))
+		_ = writer.Close()
+
+		req := httptest.NewRequest(http.MethodPost, "/import", &body)
+		req.Header.Set("Content-Type", writer.FormDataContentType())
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400, got %d body=%s", w.Code, w.Body.String())
+		}
+		if !strings.Contains(w.Body.String(), "invalid zip archive") {
+			t.Fatalf("unexpected body: %s", w.Body.String())
+		}
+	})
 }

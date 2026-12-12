@@ -55,3 +55,25 @@ func TestIsAllowedCORSOriginRejectsInvalidOrUnlistedOrigins(t *testing.T) {
 		})
 	}
 }
+
+func TestSocialBundleRoutesRegisteredOnAdminAndAPIAdmin(t *testing.T) {
+	resetRouterConfig(t)
+	r := InitRouter(false)
+
+	routes := map[string]bool{}
+	for _, route := range r.Routes() {
+		routes[route.Method+" "+route.Path] = true
+	}
+
+	required := []string{
+		"GET /admin/social/export",
+		"POST /admin/social/import",
+		"GET /api/admin/social/export",
+		"POST /api/admin/social/import",
+	}
+	for _, key := range required {
+		if !routes[key] {
+			t.Fatalf("expected route %q to be registered", key)
+		}
+	}
+}
